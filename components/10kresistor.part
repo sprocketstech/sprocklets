@@ -1,0 +1,23 @@
+component 10kresistor {
+    kind resistor
+    value 10k
+    tol 1%
+
+    variant smt_0805 {
+        package "0805"
+        footprint Resistor_SMD:R_0805_2012Metric
+        mfg Yageo
+        mfg_part RC0805FR-0710KL
+        mouser 603-RC0805FR-0710KL
+        desc "RES 10K OHM 1% 0805"
+    }
+
+    variant tht {
+        package axial
+        footprint Resistor_THT:R_Axial_DIN0207
+        mfg Yageo
+        mfg_part CFR-25JB-52-10K
+        mouser 603-CFR-25JB-52-10K
+        desc "RES 10K OHM 5% AXIAL"
+    }
+}

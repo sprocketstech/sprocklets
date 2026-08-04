@@ -1,0 +1,90 @@
+
+#pragma once
+
+#include <stdint.h>
+#include <sprocklet_defs.h>
+ 
+{{range .Entities -}}
+
+{{if EntityHasStereotype . "sprocklet" -}}
+#define {{.Name}}_DEVICE_ID {{EntityOption . "device_id" | AsHex 4}}
+#define {{.Name}}_DEVICE_VERSION {{EntityOption . "device_version" | AsHex 4}}
+{{end -}}
+
+{{end}}
+
+/**********************************************
+ * Registers defines
+ */
+{{- range .Entities}}
+    {{- if EntityHasStereotype . "sprocklet"}}
+/** {{.Name}} **/
+{{- $entityName:=.Name}}
+const uint8_t {{.Name}}_DEVICE_ID_REGISTER = 0;
+const uint8_t {{.Name}}_DEVICE_VERSION_REGISTER = 2;
+const uint8_t {{.Name}}_DEVICE_ADDRESS_REGISTER = 4;
+{{- $register := 5 -}} 
+        {{- range $index, $element := .Properties}}
+        {{- $propertySize := PropertyByteSize . }} 
+const uint8_t {{$entityName}}_{{ ScreamingSnake $element.Name }}_REGISTER = {{ $register }};
+        {{- $register = add $register $propertySize -}} 
+        {{- end}}
+const uint8_t {{.Name}}_REGISTER_SIZE = {{ $register }};        
+    {{end -}}
+{{end}}
+
+
+/**********************************************
+* Enumerations
+*/
+
+{{- range .Enums}}
+enum {{.Name}}
+{
+    {{- $vlen := len .Values -}} 
+    {{- $vlen = add $vlen -1 -}} 
+    {{ range $index, $element := .Values }}
+    {{ $element.Name }} = {{ $element.Value }}{{if ne $index $vlen}}, {{ end -}}
+    {{ end }}
+};    
+{{ end -}}
+
+
+
+/**********************************************
+* Register accessors
+*/
+{{range .Entities -}}
+{{if EntityHasStereotype . "sprocklet" -}}
+#define {{.Name}}_REGISTER_ACCESSORS \
+{{- $entityName:=.Name }}
+{{- $propCount := len .Properties -}}
+{{- $propCount = add $propCount -1}}
+    uint16_t deviceId() \
+    { \
+        return getRegister<uint16_t>({{.Name}}_DEVICE_ID_REGISTER); \
+    } \
+    void deviceId(uint16_t val) \
+    { \
+        setRegister<uint16_t>({{.Name}}_DEVICE_ID_REGISTER, val); \
+    } \
+    uint16_t deviceVersion() \
+    { \
+        return getRegister<uint16_t>({{.Name}}_DEVICE_VERSION_REGISTER); \
+    } \
+    void deviceVersion(uint16_t val) \
+    { \
+        setRegister<uint16_t>({{.Name}}_DEVICE_VERSION_REGISTER, val); \
+    } \
+    {{- range $index, $element := .Properties}}
+    {{ PrimitiveTypeName . "uint8_t" }} {{.Name}}() \
+    { \
+        return getRegister<{{ PrimitiveTypeName . "uint8_t" }}>({{$entityName}}_{{ ScreamingSnake $element.Name }}_REGISTER); \
+    } \
+    void {{.Name}}({{ PrimitiveTypeName . "uint8_t" }} val) \
+    { \
+        setRegister<{{ PrimitiveTypeName . "uint8_t" }}>({{$entityName}}_{{ ScreamingSnake $element.Name }}_REGISTER, val); \
+    }{{if ne $index $propCount}} \{{ end -}}
+    {{- end}}
+{{end -}}
+{{end}}

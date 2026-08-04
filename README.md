@@ -2,7 +2,7 @@
 
 Implementation repository for the [Sprocklets modular hardware ecosystem](../sprocklets_spec/). Board descriptions are written in a small DSL, compiled to [atopile](https://atopile.io/) (`.ato`), and built to KiCad layouts, BOMs, and 3D models under `obj/`.
 
-Normative specs (connectors, mechanical grid, protocol, naming) live in **`sprocklets_spec`**. This repo holds source DSL, the **`sboardc`** compiler (Go), firmware (YADL + PlatformIO), and build scripts.
+Normative specs (connectors, mechanical grid, protocol, naming) live in **`sprocklets_spec`**. This repo holds source DSL, the **`sboardc`** and **`sprkc`** compilers (Go), firmware (`.sprk` + PlatformIO), and build scripts.
 
 ---
 
@@ -14,13 +14,44 @@ Install these once on your machine:
 
 | Tool | Purpose | Install |
 |------|---------|---------|
-| **Go** 1.22+ | `sboardc` compiler (same toolchain family as yadlc) | [go.dev/dl](https://go.dev/dl/) |
-| **atopile** (`ato`) | KiCad project generation, ERC/DRC, BOM, 3D | `uv tool install atopile` ([docs](https://docs.atopile.io/atopile/quickstart/1-installation)) |
+| **Go** 1.26+ | `sboardc` / `sprkc` compilers | [go.dev/dl](https://go.dev/dl/) |
+| **atopile** (`ato`) | KiCad project generation, ERC/DRC, BOM, 3D | See [Installing atopile](#installing-atopile) below |
 | **KiCad** 8+ | PCB layout, STEP export, panelization | OS package manager or [kicad.org](https://www.kicad.org/download/) |
 | **PlatformIO** | Cog firmware (ATtiny85) | `pip install platformio` or VS Code extension |
-| **yadlc** | Firmware register codegen from `.yadl` | `go install github.com/sprocketstech/yadl/cmd/yadlc@latest` |
+| **sprkc** | Cog register-map codegen from `.sprk` | `go install ./tools/sprkc/...` (from repo root) |
 
-Optional: **atopile VS Code/Cursor extension** — manages `ato` and provides 3D preview / GLB export.
+### Installing atopile
+
+atopile’s web docs moved into the editor; use one of these paths to get the `ato` CLI (required by `./scripts/build`).
+
+**Option A — VS Code / Cursor extension (easiest)**
+
+1. Install the [atopile extension](https://marketplace.visualstudio.com/items?itemName=atopile.atopile) in VS Code or Cursor.
+2. Allow the extension to finish its `uv` setup when prompted.
+3. Confirm: `ato --version`
+
+The extension also provides 3D preview and GLB export. Quickstart and language reference live in the editor sidebar.
+
+**Option B — `uv` (CLI-only, Linux and other platforms)**
+
+```bash
+# Install uv if needed: https://docs.astral.sh/uv/getting-started/installation/
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+uv tool install atopile
+# On first install, uv may print a command to add its bin dir to PATH — run it.
+
+ato --version
+```
+
+**Option C — Homebrew (macOS)**
+
+```bash
+brew install atopile/tap/atopile
+ato --version
+```
+
+Sprocklets targets atopile **0.14+** (see generated `ato.yaml` in `obj/`). KiCad is separate — install it when you need to open or route the generated PCB.
 
 ### Clone and build tools
 
@@ -28,11 +59,13 @@ Optional: **atopile VS Code/Cursor extension** — manages `ato` and provides 3D
 git clone <sprocklets-url> sprocklets
 cd sprocklets
 
-# sboardc compiler (when implemented)
+# sboardc + sprkc (each tool is its own Go module; go.work wires them from repo root)
 go install ./tools/sboardc/...
+go install ./tools/sprkc/...
 
 # verify
-sboardc version   # coming soon
+sboardc version
+sprkc version
 ato --version
 ```
 
@@ -41,17 +74,18 @@ ato --version
 All generated artifacts go under **`obj/`** (gitignored). Source tree stays DSL + firmware only.
 
 ```bash
-# Validate component library and board DSL
-sboardc validate ./components ./boards
+go install ./tools/sboardc/...
+go install ./tools/sprkc/...
 
-# Compile one board → obj/G-LED-5V/
-sboardc compile boards/cogs/G-LED-5V/G-LED-5V.sboard -o obj/G-LED-5V
+sboardc version
+sboardc validate ./components ./lib ./boards
+sboardc compile boards/cogs/G-EXAMPLE/G-EXAMPLE.sboard -o obj/G-EXAMPLE
 
 # Full pipeline: sboardc + atopile (smt + tht variants)
-./scripts/build G-LED-5V
+./scripts/build G-EXAMPLE
 
 # Or manually after compile:
-cd obj/G-LED-5V && ato build smt && ato build tht
+cd obj/G-EXAMPLE && ato build smt && ato build tht
 ```
 
 Outputs per variant in `obj/<BOARD>/build/`:
@@ -63,9 +97,11 @@ Outputs per variant in `obj/<BOARD>/build/`:
 ### Firmware (cogs)
 
 ```bash
-cd firmware/G-LED-5V
-make          # yadlc → registers.h, init.cpp; PlatformIO build
-make upload   # ISP via cog chain fixture
+sprkc generate registers \
+  -include firmware/lib/definitions \
+  -o firmware/G-LED-5V/lib/registers.h \
+  firmware/G-LED-5V/G-LED-5V.sprk
+# PlatformIO build/upload in firmware/G-LED-5V/
 ```
 
 ---
@@ -96,9 +132,9 @@ lib/*.sboard (fragments)   ─┘         │
 ```
 
 - **Never commit** `obj/` — it is entirely generated.
-- **Never hand-edit** emitted `.ato` — treat it like `registers.h` from yadlc.
+- **Never hand-edit** emitted `.ato` — treat it like `registers.h` from sprkc.
 
-### `sboardc` — AST-first compiler (like yadlc)
+### `sboardc` — AST-first compiler (like sprkc)
 
 ```
   Lex/parse     Parse        Typed        Resolve        Emit
@@ -128,9 +164,9 @@ External toolchain. Reads generated `obj/<board>/` and produces KiCad + manufact
 | Layer | Tool | Source | Output |
 |-------|------|--------|--------|
 | Hardware | **sboardc** | `.sboard` / `.part` | `.ato` → KiCad / 3D |
-| Firmware | **yadlc** | `.yadl` | `registers.h`, `init.cpp`, JSON |
+| Firmware | **sprkc** | `.sprk` | `registers.h`, `init.cpp`, JSON |
 
-Board DSL links firmware: `firmware yadl "firmware/G-LED-5V/G-LED-5V.yadl"`.
+Board DSL links firmware: `firmware sprk "firmware/G-LED-5V/G-LED-5V.sprk"`.
 
 ---
 
@@ -175,7 +211,7 @@ board G-LED-5V {
     use 800kresistor from LED_ANODE to +5V
     use green_led    from LED_CATHODE to GND
 
-    firmware yadl "firmware/G-LED-5V/G-LED-5V.yadl"
+    firmware sprk "firmware/G-LED-5V/G-LED-5V.sprk"
 
     build smt { variant smt_0805 }
     build tht { variant tht }
@@ -198,9 +234,10 @@ sprocklets/
 │   ├── structure/           # S-* boards
 │   ├── controllers/         # C-* boards
 │   └── power/               # P-* boards
-├── firmware/                # YADL + PlatformIO per G-* board
+├── firmware/                # .sprk + PlatformIO per G-* board
 ├── tools/
-│   └── sboardc/             # Go compiler (lex, parse, ast, resolve, emit)
+│   ├── sboardc/             # hardware DSL compiler
+│   └── sprkc/               # cog register-map compiler
 ├── scripts/
 │   └── build                # sboardc + atopile wrapper
 └── obj/                     # gitignored — all generated output
@@ -249,13 +286,14 @@ Read these before generating or editing board DSL.
 | Repo | Contents |
 |------|----------|
 | [sprocklets_spec](../sprocklets_spec/) | Connectors, mechanical, protocol, cog firmware docs |
-| [yadl](https://github.com/sprocketstech/yadl) | Firmware definition language + yadlc |
+| [sprkc](tools/sprkc/) | `.sprk` compiler — register maps → `registers.h`, JSON, SDK |
 | [esphome-sprocklets](../old/esphome-sprocklets/) | ESPHome controller integration (legacy path) |
 
 ---
 
 ## Status
 
-- **`sboardc`** — in development
-- **Component library** — bootstrap in progress
-- **First greenfield `G-*` board** — TBD (no legacy porting; one board at a time)
+- **`sboardc`** — v0.1 bootstrap (lex/parse/AST/resolve/stub emit); see `tools/sboardc/`
+- **`sprkc`** — v0.1 bootstrap (parse `.sprk`, `generate registers`); see `tools/sprkc/`
+- **Example board** — `G-EXAMPLE` for compile/validate smoke tests
+- **First production `G-*` board** — TBD

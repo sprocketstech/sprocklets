@@ -1,0 +1,11 @@
+board G-EXAMPLE {
+    form 1su_wtiny
+    include cog_base
+
+    use 10kresistor from MCU_PB3 to +3V3
+
+    firmware sprk "firmware/G-EXAMPLE/G-EXAMPLE.sprk"
+
+    build smt { variant smt_0805 }
+    build tht { variant tht }
+}

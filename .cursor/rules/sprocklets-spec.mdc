@@ -148,7 +148,7 @@ No separate ICSP header on standard cogs.
 ## Structure boards (`S-*`)
 
 - Route all **6** chain signals through unchanged.
-- **6-pin** connectors only; no MCU, no YADL, no firmware.
+- **6-pin** connectors only; no MCU, no `.sprk`, no firmware.
 
 ## BOM properties (all placed parts)
 
@@ -161,5 +161,5 @@ Every component needs: `MFG`, `MFG_PART`, `MOUSER_PN`, `DESC`, `PKG` (per legacy
 - [ ] Net names match tables above exactly
 - [ ] No 8-pin connector on cog
 - [ ] No extra LDO/connectors/decoupling duplicated from `cog_base`
-- [ ] Matching `firmware yadl` with unique `device_id`
-- [ ] YADL cog order matches physical chain position in host config
+- [ ] Matching `firmware sprk` with unique `device_id`
+- [ ] Cog order in host config matches physical chain position

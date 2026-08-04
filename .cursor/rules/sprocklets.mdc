@@ -40,16 +40,16 @@ Pipeline: `sboardc compile` → `ato build` → optional panelize/STEP for case 
 |------|------|
 | **sboardc** (Go) | `.part`/`.sboard` → AST → `.ato` in `obj/` |
 | **atopile** | KiCad, ERC/DRC, BOM, 3D |
-| **yadlc** | `.yadl` → firmware + JSON |
+| **sprkc** | `.sprk` → firmware + JSON |
 
-`.sboard` must declare: `firmware yadl "firmware/<G-*>/<G-*>.yadl"`.
+`.sboard` must declare: `firmware sprk "firmware/<G-*>/<G-*>.sprk"`.
 
 ## New cog workflow
 
 1. Confirm spec: chain pinouts, ATtiny fixed pins, `1su_wtiny`.
 2. Reuse or add `.part` files only for parts not in `components/`.
 3. `boards/cogs/<G-*>/<G-*>.sboard` — `include cog_base` + delta only.
-4. YADL + PlatformIO under `firmware/<G-*>/`.
+4. `.sprk` + PlatformIO under `firmware/<G-*>/`.
 5. `sboardc validate` before compile.
 
 ## Do not

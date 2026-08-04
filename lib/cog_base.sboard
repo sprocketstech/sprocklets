@@ -1,0 +1,5 @@
+// cog_base — standard ATtiny85 cog infrastructure (fragment, not a manufacturable board).
+board cog_base {
+    form 1su_wtiny
+    // ATtiny85, LDO, chain In/Out — emitted by sboardc from spec (stub)
+}
