@@ -1,0 +1,21 @@
+# Generated build output (sboardc + atopile + KiCad exports)
+/obj/
+
+# Go
+/tools/sboardc/bin/
+
+# KiCad / EDA backups
+*-backups/
+*.kicad_pcb-bak
+*.kicad_sch-bak
+fp-info-cache
+
+# PlatformIO / firmware
+.pio/
+.pioenvs/
+.piolibdeps/
+
+# OS / editor
+.DS_Store
+*.swp
+*~

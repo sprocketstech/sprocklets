@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Build a Sprocklet board: sboardc → atopile → artifacts in obj/
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+BOARD="${1:-}"
+
+if [[ -z "$BOARD" ]]; then
+  echo "Usage: scripts/build <board-name>" >&2
+  echo "Example: scripts/build G-LED-5V" >&2
+  exit 1
+fi
+
+VARIANTS="${VARIANTS:-smt tht}"
+SBARDC="${SBARDC:-sboardc}"
+ATO="${ATO:-ato}"
+
+SBARD_SRC="$ROOT/boards/cogs/${BOARD}/${BOARD}.sboard"
+OBJ_DIR="$ROOT/obj/${BOARD}"
+
+if [[ ! -f "$SBARD_SRC" ]]; then
+  echo "error: board source not found: $SBARD_SRC" >&2
+  exit 1
+fi
+
+if ! command -v "$SBARDC" &>/dev/null; then
+  echo "error: sboardc not found (install: go install ./tools/sboardc/...)" >&2
+  exit 1
+fi
+
+if ! command -v "$ATO" &>/dev/null; then
+  echo "error: ato not found (install: uv tool install atopile)" >&2
+  exit 1
+fi
+
+echo "==> sboardc compile $BOARD"
+"$SBARDC" compile "$SBARD_SRC" -o "$OBJ_DIR"
+
+echo "==> atopile build ($VARIANTS)"
+for v in $VARIANTS; do
+  (cd "$OBJ_DIR" && "$ATO" build "$v")
+done
+
+echo "==> done: $OBJ_DIR"

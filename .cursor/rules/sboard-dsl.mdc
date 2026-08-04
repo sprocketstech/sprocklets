@@ -1,0 +1,80 @@
+---
+description: Authoring rules for .part and .sboard hardware DSL
+globs: "**/*.{part,sboard}"
+alwaysApply: false
+---
+
+# sboard / part DSL
+
+AST-first DSL → **sboardc** (Go). Not YAML. Hardware must match **sprocklets-spec** rule (connector pinouts, ATtiny mux, `1su_wtiny`).
+
+## File kinds
+
+| Extension | Purpose |
+|-----------|---------|
+| `*.part` | Catalog: `800kresistor`, `samtec_ssw_106`, `attiny85` |
+| `*.sboard` | Board or fragment: `cog_base`, `G-LED-5V` |
+
+## Standard net names (exact spelling)
+
+Bus: `+5V`, `+3V3`, `GND`, `SDA`, `SCL`, `CPGM`, `CPGM_OUT`
+
+Application nets on cogs: prefer `MCU_PB3`, `MCU_PB4` for free ATtiny pins. **Never** reassign PB0/PB1/PB2/PB5 — they are SDA, CPGM_OUT, SCL, CPGM.
+
+## Component (`.part`)
+
+```
+component 800kresistor {
+    kind resistor
+    value 800k
+    variant smt_0805 {
+        package "0805"
+        footprint Resistor_SMD:R_0805_2012Metric
+        mfg Yageo
+        mfg_part RC0805FR-07800KL
+        mouser 603-RC0805FR-07800KL
+        desc "RES 800K OHM 1% 0805"
+    }
+}
+```
+
+## Board (`.sboard`)
+
+```
+board G-LED-5V {
+    form 1su_wtiny
+    include cog_base
+
+    use 800kresistor from LED_ANODE to +5V
+    use green_led from LED_CATHODE to GND
+
+    firmware yadl "firmware/G-LED-5V/G-LED-5V.yadl"
+    build smt { variant smt_0805 }
+    build tht { variant tht }
+}
+```
+
+## `cog_base` fragment (do not duplicate in boards)
+
+Must define: ATtiny85-20SU; In `SSW-106` / Out `TSW-106` with spec pinouts; `+5V` in, AP2115 (or spec LDO) → `+3V3`; MCU decoupling; branding footprint placeholder.
+
+Board files add **only** load/application circuitry on PB3/PB4 and/or `+5V` power path.
+
+## Structure board (`.sboard`)
+
+```
+board S-CRN-01 {
+    form ...
+    // 6-pin In/Out passthrough — all six nets routed, no MCU
+}
+```
+
+## Validation before finishing
+
+- All `use`/`connect` refs resolve to `.part` or `include`
+- No 8-pin power connector on `G-*` or `S-*`
+- `form` matches mechanical spec
+- `firmware yadl` path exists for `G-*`
+- No redundant passives already in `cog_base`
+
+Output only to `obj/<BOARD>/` via sboardc — never commit `.ato` under `boards/` or `components/`.

@@ -1,0 +1,62 @@
+---
+description: Sprocklets repo workflow, naming, BOM discipline, and build pipeline
+alwaysApply: true
+---
+
+# Sprocklets — AI guardrails
+
+Implementation repo for Sprocklets hardware/firmware. **Normative electrical/mechanical rules:** see rule **sprocklets-spec** (connectors, ATtiny mux, dimensions, bus). Spec source: `../sprocklets_spec/`.
+
+## Naming (new boards)
+
+| Prefix | Use |
+|--------|-----|
+| `G-` | Cog — chain MCU board (replaces legacy `D-` / functional `S-`) |
+| `S-` | Structure only — no MCU |
+| `C-` | Controller |
+| `P-` | Power |
+
+Do not create new `D-*` boards. Legacy names in old repos are not templates for new work.
+
+## Source vs generated
+
+- **Edit:** `components/*.part`, `boards/**/*.sboard`, `lib/*.sboard`, `firmware/`
+- **Never edit:** `obj/` (`.ato`, KiCad, gerbers, BOM, 3D exports)
+
+Pipeline: `sboardc compile` → `ato build` → optional panelize/STEP for case builder.
+
+## Minimal BOM (required)
+
+- Reuse `components/*.part` before adding new entries.
+- `include cog_base` on every standard cog — no duplicate ATtiny, LDO, chain connectors, or MCU decoupling.
+- One primary function per `G-*` board.
+- Every passive must have a clear purpose; no speculative parts.
+- Named parts (`800kresistor`) over duplicate generics.
+- Default builds: `smt` + `tht` only.
+
+## Toolchain
+
+| Tool | Role |
+|------|------|
+| **sboardc** (Go) | `.part`/`.sboard` → AST → `.ato` in `obj/` |
+| **atopile** | KiCad, ERC/DRC, BOM, 3D |
+| **yadlc** | `.yadl` → firmware + JSON |
+
+`.sboard` must declare: `firmware yadl "firmware/<G-*>/<G-*>.yadl"`.
+
+## New cog workflow
+
+1. Confirm spec: chain pinouts, ATtiny fixed pins, `1su_wtiny`.
+2. Reuse or add `.part` files only for parts not in `components/`.
+3. `boards/cogs/<G-*>/<G-*>.sboard` — `include cog_base` + delta only.
+4. YADL + PlatformIO under `firmware/<G-*>/`.
+5. `sboardc validate` before compile.
+
+## Do not
+
+- Commit `obj/` or hand-edit generated `.ato`
+- Use YAML for hardware source (DSL only)
+- Bulk-port legacy boards
+- Add parts without full BOM fields per variant
+- Invent pinouts or reroute PB0/PB1/PB2/PB5 on cogs
+- Put PWR In 8-pin connector on cogs or structure boards
