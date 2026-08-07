@@ -49,8 +49,8 @@ func TestBuildGLED5V(t *testing.T) {
 		"smt_0402/G-LED-5V-smt_0402.kicad_pcb",
 		"smt_0805/sym-lib-table",
 		"smt_0805/fp-lib-table",
-		"../bin/G-LED-5V/tht/G-LED-5V.bom.xlsx",
-		"../bin/G-LED-5V/0805/G-LED-5V.bom.xlsx",
+		"../bin/G-LED-5V/G-LED-5V-tht.bom.xlsx",
+		"../bin/G-LED-5V/G-LED-5V-0805.bom.xlsx",
 	} {
 		path := name
 		if strings.HasPrefix(name, "../bin/") {

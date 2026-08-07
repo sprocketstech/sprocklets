@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Export STEP assemblies from KiCad PCBs → bin/<board>/<board>-{tht,0805,0402}.step
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=lib/board-hardware.sh
+source "$SCRIPT_DIR/lib/board-hardware.sh"
+
+ROOT="$(board_hardware_root)"
+BOARD="${1:-}"
+KICAD_CLI="${KICAD_CLI:-kicad-cli}"
+
+if [[ -z "$BOARD" ]]; then
+  echo "Usage: scripts/export-step <board-name>" >&2
+  echo "Example: scripts/export-step G-LED-5V" >&2
+  exit 1
+fi
+
+if ! command -v "$KICAD_CLI" &>/dev/null; then
+  echo "error: $KICAD_CLI not found (install KiCad 10+)" >&2
+  exit 1
+fi
+
+SBARD="$(find_board_sboard "$ROOT" "$BOARD" || true)"
+if [[ -z "$SBARD" ]]; then
+  echo "error: board not found: $BOARD" >&2
+  exit 1
+fi
+
+BOARD_DIR="$(dirname "$SBARD")"
+BIN_DIR="$(board_bin_dir "$BOARD")"
+mkdir -p "$BIN_DIR"
+remove_legacy_step_files "$BIN_DIR" "$BOARD"
+remove_legacy_bom_files "$BIN_DIR" "$BOARD"
+
+exported=0
+while IFS= read -r build; do
+  [[ -z "$build" ]] && continue
+  pcb="$(board_pcb_path "$BOARD_DIR" "$BOARD" "$build")"
+  out="$(board_step_path "$BIN_DIR" "$BOARD" "$build")"
+  if [[ ! -f "$pcb" ]]; then
+    echo "warning: skip $build (missing $pcb)" >&2
+    continue
+  fi
+  echo "==> $KICAD_CLI pcb export step ($build)"
+  echo "    $pcb → $out"
+  "$KICAD_CLI" pcb export step \
+    -o "$out" \
+    --subst-models \
+    --no-dnp \
+    -f \
+    "$pcb"
+  exported=$((exported + 1))
+done < <(list_board_builds "$SBARD")
+
+if [[ "$exported" -eq 0 ]]; then
+  echo "error: no STEP files exported for $BOARD" >&2
+  exit 1
+fi
+
+echo "==> exported $exported STEP file(s) to $BIN_DIR/"

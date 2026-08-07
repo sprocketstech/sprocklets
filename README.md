@@ -36,7 +36,7 @@ sprkc version
 ```bash
 sboardc validate ./components ./lib ./boards
 ./scripts/build G-LED-5V              # hardware + firmware
-./scripts/build-hardware G-LED-5V     # hardware only (sboardc + BOM)
+./scripts/build-hardware G-LED-5V     # hardware only (sboardc + BOM + STEP)
 ```
 
 `sboardc build` writes next to the `.sboard` source:
@@ -219,7 +219,11 @@ sprocklets/
 
 ## 3D and case builder
 
-Export assembled board geometry from KiCad after layout:
+After layout, `./scripts/build-hardware` (or `scripts/export-step`) exports STEP to `bin/<board>/<board>-{tht,0805,0402}.step`:
+
+```bash
+kicad-cli pcb export step -o bin/G-LED-5V/G-LED-5V-tht.step --subst-models --no-dnp -f boards/cogs/G-LED-5V/G-LED-5V.kicad_pcb
+```
 
 - **STEP** — mechanical CAD / case design
 - **GLB** — web preview (KiCad or external tools)

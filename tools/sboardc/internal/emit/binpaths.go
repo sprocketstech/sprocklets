@@ -10,8 +10,8 @@ func BoardBinDir(binRoot, board string) string {
 	return filepath.Join(binRoot, board)
 }
 
-// BOMVariantDir maps build names to bin subfolders (tht, 0805, 0402).
-func BOMVariantDir(buildName string) string {
+// BOMVariantSuffix maps build names to bin filename suffixes (tht, 0805, 0402).
+func BOMVariantSuffix(buildName string) string {
 	switch buildName {
 	case "tht":
 		return "tht"
@@ -27,14 +27,9 @@ func BOMVariantDir(buildName string) string {
 	}
 }
 
-// BOMDir is bin/<board>/<variant>/ for a build target.
-func BOMDir(binRoot, board, buildName string) string {
-	return filepath.Join(BoardBinDir(binRoot, board), BOMVariantDir(buildName))
-}
-
-// BOMPath is the .xlsx path for a build target.
+// BOMPath is bin/<board>/<board>-<suffix>.bom.xlsx for a build target.
 func BOMPath(binRoot, board, buildName string) string {
-	return filepath.Join(BOMDir(binRoot, board, buildName), board+".bom.xlsx")
+	return filepath.Join(BoardBinDir(binRoot, board), board+"-"+BOMVariantSuffix(buildName)+".bom.xlsx")
 }
 
 // ResolveBinRoot returns BinRoot or RepoRoot/bin.

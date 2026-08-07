@@ -84,8 +84,7 @@ func Build(prog *resolve.Program, opts Options) error {
 		}
 		binRoot := ResolveBinRoot(opts)
 		if binRoot != "" {
-			bomDir := BOMDir(binRoot, board, b.Name)
-			if err := os.MkdirAll(bomDir, 0o755); err != nil {
+			if err := os.MkdirAll(BoardBinDir(binRoot, board), 0o755); err != nil {
 				return fmt.Errorf("%s bom dir: %w", b.Name, err)
 			}
 			xlsxPath := BOMPath(binRoot, board, b.Name)
@@ -108,7 +107,20 @@ func Build(prog *resolve.Program, opts Options) error {
 	}
 	removeStaleVariantFiles(opts.BoardDir, board, prog.Board.Builds)
 	removeStaleBoardBOMs(opts.BoardDir)
+	if binRoot := ResolveBinRoot(opts); binRoot != "" {
+		removeLegacyBinBOMLayout(binRoot, board)
+	}
 	return nil
+}
+
+// removeLegacyBinBOMLayout deletes BOM xlsx files from the old per-variant subfolders.
+func removeLegacyBinBOMLayout(binRoot, board string) {
+	boardBin := BoardBinDir(binRoot, board)
+	_ = os.Remove(filepath.Join(boardBin, board+".bom.xlsx"))
+	for _, sub := range []string{"tht", "0805", "0402", "smt_0805", "smt_0402"} {
+		_ = os.Remove(filepath.Join(boardBin, sub, board+".bom.xlsx"))
+		_ = os.Remove(filepath.Join(boardBin, sub, board+"-"+sub+".bom.xlsx"))
+	}
 }
 
 // removeStaleBoardBOMs deletes legacy .bom.xlsx files next to KiCad projects.

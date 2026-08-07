@@ -3,6 +3,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 BOARD="${1:-}"
 
 if [[ -z "$BOARD" ]]; then
@@ -27,6 +28,13 @@ fi
 echo "==> sboardc build $BOARD"
 "$SBARDC" build "$SBARD_SRC"
 
+if command -v "${KICAD_CLI:-kicad-cli}" &>/dev/null; then
+  echo "==> export STEP"
+  "$SCRIPT_DIR/export-step" "$BOARD"
+else
+  echo "warning: kicad-cli not found; skipping STEP export" >&2
+fi
+
 echo "==> done (hardware)"
 BOARD_DIR="$ROOT/boards/cogs/${BOARD}"
 BIN_DIR="$ROOT/bin/${BOARD}"
@@ -36,5 +44,5 @@ for pro in "$BOARD_DIR"/*.kicad_pro "$BOARD_DIR"/*/*.kicad_pro; do
   echo "    $rel  (+ matching .kicad_sch / .kicad_pcb)"
 done
 if [[ -d "$BIN_DIR" ]]; then
-  echo "    bin/${BOARD}/  (BOM: tht/, 0805/, 0402/)"
+  echo "    bin/${BOARD}/  (${BOARD}-{tht,0805,0402}.{step,bom.xlsx})"
 fi
