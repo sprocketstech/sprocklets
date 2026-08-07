@@ -46,7 +46,7 @@ testdata/            D-LED-5V fixture + golden registers.h
 sprkc build boards/cogs/G-LED-5V/firmware/
 ```
 
-`build` writes `lib/<board>/registers.h`, `init.cpp`, and `bin/json/<board>.json`.
+`build` writes `lib/<board>/registers.h`, `init.cpp`, and `bin/<board>/<board>.json`. PlatformIO builds to `obj/<board>/firmware/`; `scripts/build-firmware` copies `firmware.hex` to `bin/<board>/`. Flash with `scripts/flash-firmware`.
 
 ```bash
 sprkc sdk

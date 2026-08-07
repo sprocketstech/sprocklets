@@ -11,6 +11,7 @@ component cog_out {
     variant default {
         footprint sprocklets:SAMTEC_TSW-106-16-G-S-RA
         symbol sprocklets:TSW-106-16-G-S-RA
+        mount tht
         mfg Samtec
         mfg_part TSW-106-16-G-S-RA
         mouser 200-TSW-106-16-G-S-RA

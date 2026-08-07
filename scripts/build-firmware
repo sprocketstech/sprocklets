@@ -1,10 +1,17 @@
 #!/usr/bin/env bash
-# Codegen + build cog firmware: sprkc → PlatformIO
+# Codegen + build cog firmware: sprkc → PlatformIO (obj/) → bin/
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=lib/board-firmware.sh
+source "$SCRIPT_DIR/lib/board-firmware.sh"
+
+ROOT="$(board_firmware_root)"
 BOARD="${1:-}"
 ENV="${PIO_ENV:-attiny85}"
+TARGET="${2:-}"
+SPRKC="${SPRKC:-sprkc}"
+PIO="${PIO:-pio}"
 
 if [[ -z "$BOARD" ]]; then
   echo "Usage: scripts/build-firmware <board-name> [pio-target]" >&2
@@ -12,28 +19,7 @@ if [[ -z "$BOARD" ]]; then
   exit 1
 fi
 
-TARGET="${2:-}"
-SPRKC="${SPRKC:-sprkc}"
-PIO="${PIO:-pio}"
-
-find_firmware_project() {
-  local board="$1"
-  local candidate
-  for candidate in \
-    "$ROOT/boards/cogs/$board/firmware" \
-    "$ROOT/boards/controllers/$board/firmware" \
-    "$ROOT/boards/power/$board/firmware" \
-    "$ROOT/boards/structure/$board/firmware"
-  do
-    if [[ -d "$candidate" ]]; then
-      echo "$candidate"
-      return 0
-    fi
-  done
-  return 1
-}
-
-PROJECT="$(find_firmware_project "$BOARD" || true)"
+PROJECT="$(find_firmware_project "$ROOT" "$BOARD" || true)"
 if [[ -z "$PROJECT" ]]; then
   echo "error: firmware project not found for board $BOARD" >&2
   echo "  expected boards/*/$BOARD/firmware/" >&2
@@ -45,15 +31,27 @@ if ! command -v "$SPRKC" &>/dev/null; then
   exit 1
 fi
 
+OBJ_DIR="$(firmware_obj_dir "$BOARD")"
+BIN_DIR="$(firmware_bin_dir "$BOARD")"
+mkdir -p "$OBJ_DIR" "$BIN_DIR"
+
 echo "==> sprkc build $PROJECT"
 "$SPRKC" build "$PROJECT"
 
 if [[ -n "$TARGET" ]]; then
-  echo "==> pio run -e $ENV --target $TARGET"
+  echo "==> pio run -e $ENV --target $TARGET (obj: $OBJ_DIR)"
   (cd "$PROJECT" && "$PIO" run -e "$ENV" --target "$TARGET")
 else
-  echo "==> pio run -e $ENV"
+  echo "==> pio run -e $ENV (obj: $OBJ_DIR)"
   (cd "$PROJECT" && "$PIO" run -e "$ENV")
 fi
 
+write_firmware_manifest "$BOARD" "$PROJECT" "$ENV"
+copy_firmware_artifacts "$BOARD" "$OBJ_DIR" "$ENV"
+
 echo "==> done: $PROJECT"
+echo "    obj:  $OBJ_DIR/"
+echo "    bin:  $BIN_DIR/firmware.hex"
+if [[ -f "$BIN_DIR/${BOARD}.json" ]]; then
+  echo "    sprk: $BIN_DIR/${BOARD}.json"
+fi

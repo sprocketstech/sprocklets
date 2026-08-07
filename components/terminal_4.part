@@ -9,6 +9,7 @@ component terminal_4 {
     variant default {
         footprint sprocklets:1776275-4
         symbol Connector_Generic:Conn_01x04
+        mount tht
         mfg Phoenix
         mfg_part 1776275-4
         mouser 571-1776275-4

@@ -20,7 +20,9 @@ type CompInst struct {
 	Value     string
 	Footprint string
 	Lib       string
+	LibID     string // schematic lib_id (e.g. Device:R)
 	Part      string
+	InBOM     bool // false when (in_bom no) in schematic
 	Fields    map[string]string
 }
 

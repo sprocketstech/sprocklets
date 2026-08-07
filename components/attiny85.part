@@ -13,6 +13,7 @@ component attiny85 {
     variant smt_0805 {
         footprint Package_SO:SOIC-8_3.9x4.9mm_P1.27mm
         symbol MCU_Microchip_ATtiny:ATtiny85-20S
+        mount smd
         mfg Microchip
         mfg_part ATTINY85-20SU
         mouser 556-ATTINY85-20SU
@@ -22,6 +23,7 @@ component attiny85 {
     variant smt_0402 {
         footprint Package_SO:SOIC-8_3.9x4.9mm_P1.27mm
         symbol MCU_Microchip_ATtiny:ATtiny85-20S
+        mount smd
         mfg Microchip
         mfg_part ATTINY85-20SU
         mouser 556-ATTINY85-20SU
@@ -31,6 +33,7 @@ component attiny85 {
     variant tht {
         footprint Package_DIP:DIP-8_W7.62mm_Socket
         symbol MCU_Microchip_ATtiny:ATtiny85-20P
+        mount tht
         mfg Microchip
         mfg_part ATTINY85-20PU
         mouser 556-ATTINY85-20PU

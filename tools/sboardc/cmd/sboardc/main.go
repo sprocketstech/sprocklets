@@ -6,11 +6,13 @@ import (
 	"path/filepath"
 	"strings"
 
+	"sprockets.tech/sprocklets/sboardc/internal/bom"
 	"sprockets.tech/sprocklets/sboardc/internal/compile"
 	"sprockets.tech/sprocklets/sboardc/internal/emit"
+	"sprockets.tech/sprocklets/sboardc/internal/resolve"
 )
 
-const version = "0.4.0"
+const version = "0.5.0"
 
 func main() {
 	if len(os.Args) < 2 {
@@ -26,6 +28,8 @@ func main() {
 		importCmd(os.Args[2:])
 	case "build":
 		buildCmd(os.Args[2:])
+	case "bom":
+		bomCmd(os.Args[2:])
 	case "help", "-h", "--help":
 		usage()
 	default:
@@ -43,16 +47,20 @@ Usage:
   sboardc validate <path>...
   sboardc import <D-LED-5V.kicad_sch> [-o G-LED-5V.kicad_sch]
   sboardc build <file.sboard>
+  sboardc bom <file.sboard> [-build <name>]
 
 Workflow:
   1. Author <board>.kicad_sch in KiCad (tht base schematic).
   2. sboardc build → updates <board>.sboard from schematic, syncs BOM fields on
-     the tht schematic from .part catalogs, validates, generates SMT variants.
+     the tht schematic from .part catalogs, validates, generates SMT variants
+     and per-variant .bom.xlsx spreadsheets.
 
 Examples:
   sboardc validate ./components ./lib
   sboardc build boards/cogs/G-LED-5V/G-LED-5V.sboard
+  sboardc bom boards/cogs/G-LED-5V/G-LED-5V.sboard -build smt_0805
   ./scripts/build G-LED-5V
+  ./scripts/build-hardware G-LED-5V   # hardware only
 `)
 }
 
@@ -90,6 +98,87 @@ func buildCmd(args []string) {
 		os.Exit(1)
 	}
 	fmt.Printf("built KiCad project in %s\n", boardDir)
+	board := strings.TrimSuffix(filepath.Base(boardAbs), ".sboard")
+	fmt.Printf("BOM spreadsheets in %s\n", emit.BoardBinDir(filepath.Join(repoRoot, "bin"), board))
+}
+
+func bomCmd(args []string) {
+	if len(args) == 0 {
+		fmt.Fprintln(os.Stderr, "bom: expected a .sboard file")
+		os.Exit(1)
+	}
+	boardPath := args[0]
+	buildName := "tht"
+	for i := 1; i < len(args); i++ {
+		if args[i] == "-build" && i+1 < len(args) {
+			buildName = args[i+1]
+			i++
+		}
+	}
+	repoRoot, err := findRepoRoot()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "bom: %v\n", err)
+		os.Exit(1)
+	}
+	boardAbs, err := filepath.Abs(boardPath)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "bom: %v\n", err)
+		os.Exit(1)
+	}
+	roots := []string{
+		filepath.Join(repoRoot, "components"),
+		filepath.Join(repoRoot, "lib"),
+	}
+	cat, err := resolve.LoadCatalog(roots...)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "bom: %v\n", err)
+		os.Exit(1)
+	}
+	prog, err := resolve.ResolveBoard(boardAbs, cat)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "bom: %v\n", err)
+		os.Exit(1)
+	}
+	board := prog.Board.Name
+	boardDir := emit.BoardSourceDir(boardAbs)
+	var variant, buildVariant string
+	for _, b := range prog.Board.Builds {
+		if b.Name == buildName {
+			variant = b.Variant
+			buildVariant = b.Name
+			break
+		}
+	}
+	if buildVariant == "" {
+		fmt.Fprintf(os.Stderr, "bom: unknown build %q (available: %s)\n", buildName, buildNames(prog))
+		os.Exit(1)
+	}
+	schPath := bom.SchematicPath(boardDir, board, buildVariant)
+	binRoot := filepath.Join(repoRoot, "bin")
+	xlsxPath := emit.BOMPath(binRoot, board, buildVariant)
+	if err := os.MkdirAll(filepath.Dir(xlsxPath), 0o755); err != nil {
+		fmt.Fprintf(os.Stderr, "bom: %v\n", err)
+		os.Exit(1)
+	}
+	info := bom.BoardInfo{
+		Name:    board,
+		Build:   buildVariant,
+		Variant: variant,
+		Form:    prog.Board.Form,
+	}
+	if err := bom.WriteForBuild(schPath, xlsxPath, info); err != nil {
+		fmt.Fprintf(os.Stderr, "bom: %v\n", err)
+		os.Exit(1)
+	}
+	fmt.Printf("wrote %s\n", xlsxPath)
+}
+
+func buildNames(prog *resolve.Program) string {
+	names := make([]string, 0, len(prog.Board.Builds))
+	for _, b := range prog.Board.Builds {
+		names = append(names, b.Name)
+	}
+	return strings.Join(names, ", ")
 }
 
 func importCmd(args []string) {

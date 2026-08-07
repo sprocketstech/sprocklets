@@ -8,6 +8,7 @@ component 2222a {
     variant smt_0805 {
         footprint sprocklets:SOT-23_EBC
         symbol Device:Q_NPN
+        mount smd
         mfg MCC
         mfg_part MMBT2222A-TP
         mouser 833-MMBT2222A-TP
@@ -17,6 +18,7 @@ component 2222a {
     variant smt_0402 {
         footprint sprocklets:SOT-23_EBC
         symbol Device:Q_NPN
+        mount smd
         mfg MCC
         mfg_part MMBT2222A-TP
         mouser 833-MMBT2222A-TP
@@ -26,6 +28,7 @@ component 2222a {
     variant tht {
         footprint sprocklets:TO-92_Inline_EBC
         symbol Device:Q_NPN
+        mount tht
         mfg Fairchild
         mfg_part PN2222A
         mouser 512-PN2222A

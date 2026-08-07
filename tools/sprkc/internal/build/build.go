@@ -93,7 +93,7 @@ func jsonOutPath(repoRoot, projectDir, boardName, override string) string {
 	if override != "" {
 		return override
 	}
-	return filepath.Join(repoRoot, "bin", "json", boardName+".json")
+	return filepath.Join(repoRoot, "bin", boardName, boardName+".json")
 }
 
 func findRepoRoot(from string) (string, error) {

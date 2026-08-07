@@ -1,37 +1,16 @@
 #!/usr/bin/env bash
-# Build a Sprocklet board: sboardc → KiCad .kicad_pro + per-variant .kicad_sch
+# Build hardware + firmware for a Sprocklet board
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 BOARD="${1:-}"
 
 if [[ -z "$BOARD" ]]; then
-  echo "Usage: scripts/build <board-name>" >&2
+  echo "Usage: scripts/build <board-name> [pio-target]" >&2
   echo "Example: scripts/build G-LED-5V" >&2
   exit 1
 fi
+shift || true
 
-SBARDC="${SBARDC:-sboardc}"
-SBARD_SRC="$ROOT/boards/cogs/${BOARD}/${BOARD}.sboard"
-
-if [[ ! -f "$SBARD_SRC" ]]; then
-  echo "error: board source not found: $SBARD_SRC" >&2
-  exit 1
-fi
-
-if ! command -v "$SBARDC" &>/dev/null; then
-  echo "installing sboardc..."
-  (cd "$ROOT/tools/sboardc" && go install ./cmd/sboardc)
-fi
-
-echo "==> sboardc build $BOARD"
-"$SBARDC" build "$SBARD_SRC"
-
-echo "==> done"
-BOARD_DIR="$ROOT/boards/cogs/${BOARD}"
-for pro in "$BOARD_DIR"/*.kicad_pro "$BOARD_DIR"/*/*.kicad_pro; do
-  [[ -f "$pro" ]] || continue
-  rel="${pro#"$BOARD_DIR"/}"
-  base="$(basename "$pro" .kicad_pro)"
-  echo "    $rel  (+ matching .kicad_sch / .kicad_pcb)"
-done
+"$SCRIPT_DIR/build-hardware" "$BOARD"
+"$SCRIPT_DIR/build-firmware" "$BOARD" "$@"

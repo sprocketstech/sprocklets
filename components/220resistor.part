@@ -10,6 +10,7 @@ component 220resistor {
         package "0805"
         footprint Resistor_SMD:R_0805_2012Metric
         symbol Device:R
+        mount smd
         mfg Vishay
         mfg_part CRCW0805220RFKEA
         mouser 71-CRCW0805-220-E3
@@ -20,6 +21,7 @@ component 220resistor {
         package "0402"
         footprint Resistor_SMD:R_0402_1005Metric
         symbol Device:R
+        mount smd
         mfg Vishay
         mfg_part CRCW0402220RFKED
         mouser 71-CRCW0402-220-E3
@@ -30,6 +32,7 @@ component 220resistor {
         package axial
         footprint Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal
         symbol Device:R
+        mount tht
         mfg Yageo
         mfg_part CFR-25JB-52-220R
         mouser 603-CFR-25JB-52-220R

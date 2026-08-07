@@ -3,6 +3,7 @@ package compile_test
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"sprockets.tech/sprocklets/sboardc/internal/compile"
@@ -33,7 +34,8 @@ func TestBuildGLED5V(t *testing.T) {
 	if err := emit.WriteFpLibTable(out, repoRoot); err != nil {
 		t.Fatal(err)
 	}
-	if err := compile.Board(board, compile.Config{RepoRoot: repoRoot, BoardDir: out}); err != nil {
+	binRoot := filepath.Join(t.TempDir(), "bin")
+	if err := compile.Board(board, compile.Config{RepoRoot: repoRoot, BoardDir: out, BinRoot: binRoot}); err != nil {
 		t.Fatal(err)
 	}
 	for _, name := range []string{
@@ -47,8 +49,16 @@ func TestBuildGLED5V(t *testing.T) {
 		"smt_0402/G-LED-5V-smt_0402.kicad_pcb",
 		"smt_0805/sym-lib-table",
 		"smt_0805/fp-lib-table",
+		"../bin/G-LED-5V/tht/G-LED-5V.bom.xlsx",
+		"../bin/G-LED-5V/0805/G-LED-5V.bom.xlsx",
 	} {
-		if _, err := os.Stat(filepath.Join(out, name)); err != nil {
+		path := name
+		if strings.HasPrefix(name, "../bin/") {
+			path = filepath.Join(binRoot, strings.TrimPrefix(name, "../bin/"))
+		} else {
+			path = filepath.Join(out, name)
+		}
+		if _, err := os.Stat(path); err != nil {
 			t.Fatalf("missing %s: %v", name, err)
 		}
 	}

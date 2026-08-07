@@ -15,6 +15,7 @@ import (
 type Config struct {
 	RepoRoot string
 	BoardDir string // KiCad output; defaults to board source dir
+	BinRoot  string // BOM output root; default RepoRoot/bin
 }
 
 // Board compiles a single .sboard file to KiCad schematics in the board folder.
@@ -51,7 +52,7 @@ func Board(boardPath string, cfg Config) error {
 	for _, w := range prog.Warnings {
 		fmt.Fprintf(os.Stderr, "warning: %s\n", w)
 	}
-	return emit.Build(prog, emit.Options{BoardDir: outDir, RepoRoot: cfg.RepoRoot})
+	return emit.Build(prog, emit.Options{BoardDir: outDir, RepoRoot: cfg.RepoRoot, BinRoot: cfg.BinRoot})
 }
 
 // ValidateRoots parses and validates .part files and .sboard files under roots.

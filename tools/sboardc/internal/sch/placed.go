@@ -7,10 +7,13 @@ import (
 )
 
 var (
-	refPropRe  = regexp.MustCompile(`\(property\s+"Reference"\s+"([^"]+)"`)
+	refPropRe   = regexp.MustCompile(`\(property\s+"Reference"\s+"([^"]+)"`)
 	valuePropRe = regexp.MustCompile(`\(property\s+"Value"\s+"([^"]+)"`)
-	fpPropRe   = regexp.MustCompile(`\(property\s+"Footprint"\s+"([^"]+)"`)
-	mpnPropRe  = regexp.MustCompile(`\(property\s+"MFG_PART"\s+"([^"]+)"`)
+	fpPropRe    = regexp.MustCompile(`\(property\s+"Footprint"\s+"([^"]+)"`)
+	libIDRe     = regexp.MustCompile(`\(lib_id\s+"([^"]+)"`)
+	propLineRe  = regexp.MustCompile(`\(property\s+"([^"]+)"\s+"([^"]*)"`)
+	dnpYesRe    = regexp.MustCompile(`\(dnp\s+yes\)`)
+	inBomNoRe   = regexp.MustCompile(`\(in_bom\s+no\)`)
 )
 
 // ReadPlacedComponents scans a .kicad_sch for placed symbol BOM fields.
@@ -29,10 +32,24 @@ func ReadPlacedComponents(schPath string) (map[string]CompInst, error) {
 			Ref:       ref,
 			Value:     propMatch(valuePropRe, block),
 			Footprint: propMatch(fpPropRe, block),
+			LibID:     propMatch(libIDRe, block),
+			InBOM:     !inBomNoRe.MatchString(block),
 			Fields:    map[string]string{},
 		}
-		if mpn := propMatch(mpnPropRe, block); mpn != "" {
-			inst.Fields["MFG_PART"] = mpn
+		for _, m := range propLineRe.FindAllStringSubmatch(block, -1) {
+			if len(m) < 3 {
+				continue
+			}
+			name, val := m[1], m[2]
+			switch name {
+			case "Reference", "Value", "Footprint", "Datasheet":
+				continue
+			default:
+				inst.Fields[name] = val
+			}
+		}
+		if dnpYesRe.MatchString(block) {
+			inst.Fields["DNP"] = "yes"
 		}
 		out[ref] = inst
 	})

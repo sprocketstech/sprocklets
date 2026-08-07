@@ -31,14 +31,12 @@ sboardc version
 sprkc version
 ```
 
-### Build a board (hardware)
+### Build a board
 
 ```bash
 sboardc validate ./components ./lib ./boards
-./scripts/build G-LED-5V
-
-# Open in KiCad (tht is the default project)
-kicad boards/cogs/G-LED-5V/G-LED-5V.kicad_pro
+./scripts/build G-LED-5V              # hardware + firmware
+./scripts/build-hardware G-LED-5V     # hardware only (sboardc + BOM)
 ```
 
 `sboardc build` writes next to the `.sboard` source:
@@ -53,14 +51,33 @@ kicad boards/cogs/G-LED-5V/G-LED-5V.kicad_pro
 
 PCB layout (`.kicad_pcb`) is **not** generated — create and maintain it in KiCad.
 
+```bash
+# Open in KiCad (tht is the default project)
+kicad boards/cogs/G-LED-5V/G-LED-5V.kicad_pro
+```
+
 ### Firmware (cogs)
 
-```bash
-# Codegen from .sprk (registers.h, init.cpp, JSON)
-sprkc build boards/cogs/G-LED-5V/firmware
+`./scripts/build` runs firmware after hardware. Outputs:
 
-# Codegen + PlatformIO build
+| Path | Contents |
+|------|----------|
+| `obj/<board>/firmware/` | PlatformIO build tree (intermediate) |
+| `bin/<board>/firmware.hex` | Flash image |
+| `bin/<board>/firmware.manifest` | Fuse bytes + avrdude settings |
+| `bin/<board>/<board>.json` | sprk host schema |
+
+```bash
 ./scripts/build-firmware G-LED-5V
+./scripts/flash-firmware G-LED-5V          # fuses + flash (bash)
+./scripts/flash-firmware.ps1 G-LED-5V      # Windows / PowerShell
+```
+
+Set `AVRDUDE_PORT` or `UPLOAD_PORT` for your USBasp. Use `--skip-fuses` if fuses are already programmed.
+
+```bash
+# Or codegen only:
+sprkc build boards/cogs/G-LED-5V/firmware
 ```
 
 ### Host SDK headers

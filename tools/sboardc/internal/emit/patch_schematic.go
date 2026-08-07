@@ -139,7 +139,21 @@ func applyBOMFields(block string, vf map[string]string) string {
 		pkg = vf["pkg"]
 	}
 	block = setProperty(block, "PKG", pkg)
+	if mount := mountLabel(vf["mount"]); mount != "" {
+		block = setProperty(block, "MOUNT", mount)
+	}
 	return block
+}
+
+func mountLabel(mount string) string {
+	switch strings.ToLower(strings.TrimSpace(mount)) {
+	case "smd", "smt":
+		return "SMD"
+	case "tht", "thru-hole", "through-hole", "throughhole":
+		return "thru-hole"
+	default:
+		return ""
+	}
 }
 
 func symbolReference(block string) string {

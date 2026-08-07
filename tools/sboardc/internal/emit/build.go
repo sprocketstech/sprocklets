@@ -4,8 +4,10 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"sprockets.tech/sprocklets/sboardc/internal/ast"
+	"sprockets.tech/sprocklets/sboardc/internal/bom"
 	"sprockets.tech/sprocklets/sboardc/internal/resolve"
 	"sprockets.tech/sprocklets/sboardc/internal/sch"
 )
@@ -14,6 +16,7 @@ import (
 type Options struct {
 	BoardDir string
 	RepoRoot string
+	BinRoot  string // default: RepoRoot/bin
 }
 
 // Build writes .kicad_pro and variant schematics from the tht base + .sboard.
@@ -79,6 +82,23 @@ func Build(prog *resolve.Program, opts Options) error {
 				return fmt.Errorf("%s fp-lib-table: %w", b.Name, err)
 			}
 		}
+		binRoot := ResolveBinRoot(opts)
+		if binRoot != "" {
+			bomDir := BOMDir(binRoot, board, b.Name)
+			if err := os.MkdirAll(bomDir, 0o755); err != nil {
+				return fmt.Errorf("%s bom dir: %w", b.Name, err)
+			}
+			xlsxPath := BOMPath(binRoot, board, b.Name)
+			bomInfo := bom.BoardInfo{
+				Name:    board,
+				Build:   b.Name,
+				Variant: b.Variant,
+				Form:    prog.Board.Form,
+			}
+			if err := bom.WriteForBuild(schPath, xlsxPath, bomInfo); err != nil {
+				return fmt.Errorf("%s bom: %w", b.Name, err)
+			}
+		}
 		if b.Name == "tht" {
 			hasTHT = true
 		}
@@ -87,7 +107,21 @@ func Build(prog *resolve.Program, opts Options) error {
 		return fmt.Errorf("board %q: no build target named tht", board)
 	}
 	removeStaleVariantFiles(opts.BoardDir, board, prog.Board.Builds)
+	removeStaleBoardBOMs(opts.BoardDir)
 	return nil
+}
+
+// removeStaleBoardBOMs deletes legacy .bom.xlsx files next to KiCad projects.
+func removeStaleBoardBOMs(boardDir string) {
+	_ = filepath.Walk(boardDir, func(path string, info os.FileInfo, err error) error {
+		if err != nil || info.IsDir() {
+			return nil
+		}
+		if strings.HasSuffix(info.Name(), ".bom.xlsx") {
+			_ = os.Remove(path)
+		}
+		return nil
+	})
 }
 
 // removeStaleVariantFiles deletes generated flat-layout KiCad files superseded by subfolders.
