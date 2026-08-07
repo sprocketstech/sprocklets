@@ -1,0 +1,19 @@
+component terminal_5 {
+    kind connector
+
+    pin VCC 1
+    pin DATA 2
+    pin GND1 3
+    pin GND2 4
+    pin SW 5
+
+    variant default {
+        footprint sprocklets:1776275-5
+        symbol sprocklets:1776275-5
+        mount tht
+        mfg Phoenix
+        mfg_part 1776275-5
+        mouser 571-1776275-5
+        desc "TERM BLOCK 5POS 3.5MM"
+    }
+}

@@ -1,0 +1,39 @@
+component lv1t34 {
+    kind ic
+
+    pin NC 1
+    pin A 2
+    pin GND 3
+    pin Y 4
+    pin VCC 5
+
+    variant smt_0805 {
+        footprint sprocklets:SC-74A-5
+        symbol sprocklets:74LV1T34
+        mount smd
+        mfg Nexperia
+        mfg_part 74LV1T34GV-Q100H
+        mouser 771-74LV1T34GV-Q100H
+        desc "SINGLE SUPPLY TRANSLATING BUFFER 74LV SERIES"
+    }
+
+    variant smt_0402 {
+        footprint sprocklets:SC-74A-5
+        symbol sprocklets:74LV1T34
+        mount smd
+        mfg Nexperia
+        mfg_part 74LV1T34GV-Q100H
+        mouser 771-74LV1T34GV-Q100H
+        desc "SINGLE SUPPLY TRANSLATING BUFFER 74LV SERIES"
+    }
+
+    variant tht {
+        footprint sprocklets:SC-74A-5
+        symbol sprocklets:74LV1T34
+        mount smd
+        mfg Nexperia
+        mfg_part 74LV1T34GV-Q100H
+        mouser 771-74LV1T34GV-Q100H
+        desc "SINGLE SUPPLY TRANSLATING BUFFER 74LV SERIES"
+    }
+}

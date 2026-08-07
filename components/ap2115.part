@@ -1,0 +1,19 @@
+component ap2115 {
+    kind ic
+
+    pin GND 1
+    pin EN 2
+    pin NC 3
+    pin +3V3 4
+    pin VIN 5
+
+    variant default {
+        footprint sprocklets:AP2115
+        symbol Regulator_Linear:AP2112K-3.3
+        mount smd
+        mfg DiodesInc
+        mfg_part AP2115K-3.3TRG1
+        mouser 621-AP2115K-3.3TRG1
+        desc "LDO 3.3V 600MA SOT23-5"
+    }
+}

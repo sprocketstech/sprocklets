@@ -1,0 +1,23 @@
+board G-LED-WS {
+    form 1su_wtiny
+    include cog_base
+
+    components {
+        J3 : terminal_5
+        R2 : 220resistor
+        U2 : lv1t34
+    }
+
+    connect {
+        J3.GND1 -> net GND
+        J3.GND2 -> net GND
+        J3.VCC -> net +5V
+        U2.GND -> net GND
+        U2.VCC -> net +5V
+    }
+
+    firmware sprk "firmware/G-LED-WS.sprk"
+
+    build tht { variant smt_0805 }
+    build smt_0402 { variant smt_0402 }
+}

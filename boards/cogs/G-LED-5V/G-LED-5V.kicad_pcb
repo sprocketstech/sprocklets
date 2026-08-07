@@ -398,7 +398,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.mouser.com/datasheet/2/40/HorizontalPlug_10-9159-845431.pdf"
+		(property "Datasheet" ""
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -459,7 +459,7 @@
 				)
 			)
 		)
-		(property "DESC" "CONN HEADER SMD 6POS 2.54MM"
+		(property "DESC" "CONN HEADER 6POS 2.54MM RA THT"
 			(at 0 0 90)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -1630,7 +1630,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.mouser.com/datasheet/2/40/HorizontalSocket_20-9159-845520.pdf"
+		(property "Datasheet" ""
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -1691,7 +1691,7 @@
 				)
 			)
 		)
-		(property "DESC" "CONN SOCKET SMD 6POS 2.54MM"
+		(property "DESC" "CONN SOCKET 6POS 2.54MM RA THT"
 			(at 0 0 90)
 			(unlocked yes)
 			(layer "F.Fab")

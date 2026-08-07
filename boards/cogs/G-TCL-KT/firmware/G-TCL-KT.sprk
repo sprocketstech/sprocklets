@@ -1,0 +1,12 @@
+import "sprocklet.sprk";
+
+<<sprocklet>>
+entity GTCLKT (device_id = 0xde03, device_version = 0x0001)
+{
+    temperatureC: int16 = 0
+    (
+        readonly = true,
+        friendly="temp_c",
+        description="Thermocouple temperature in degrees Celsius"
+    );
+}

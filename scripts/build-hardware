@@ -4,6 +4,8 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=lib/board-hardware.sh
+source "$SCRIPT_DIR/lib/board-hardware.sh"
 BOARD="${1:-}"
 
 if [[ -z "$BOARD" ]]; then
@@ -13,20 +15,13 @@ if [[ -z "$BOARD" ]]; then
 fi
 
 SBARDC="${SBARDC:-sboardc}"
-SBARD_SRC="$ROOT/boards/cogs/${BOARD}/${BOARD}.sboard"
-
-if [[ ! -f "$SBARD_SRC" ]]; then
-  echo "error: board source not found: $SBARD_SRC" >&2
+SBARD_SRC="$(find_board_sboard "$ROOT" "$BOARD")" || {
+  echo "error: board source not found: $BOARD (searched boards/{cogs,controllers,power,structure}/)" >&2
   exit 1
-fi
-
-if ! command -v "$SBARDC" &>/dev/null; then
-  echo "installing sboardc..."
-  (cd "$ROOT/tools/sboardc" && go install ./cmd/sboardc)
-fi
+}
 
 echo "==> sboardc build $BOARD"
-"$SBARDC" build "$SBARD_SRC"
+run_sboardc build "$SBARD_SRC"
 
 if command -v "${KICAD_CLI:-kicad-cli}" &>/dev/null; then
   echo "==> export STEP"
@@ -36,7 +31,7 @@ else
 fi
 
 echo "==> done (hardware)"
-BOARD_DIR="$ROOT/boards/cogs/${BOARD}"
+BOARD_DIR="$(dirname "$SBARD_SRC")"
 BIN_DIR="$ROOT/bin/${BOARD}"
 for pro in "$BOARD_DIR"/*.kicad_pro "$BOARD_DIR"/*/*.kicad_pro; do
   [[ -f "$pro" ]] || continue

@@ -1,0 +1,17 @@
+component fuse_5x20 {
+    kind fuse
+    value 1.5A
+
+    pin A 1
+    pin B 2
+
+    variant default {
+        footprint Fuse:Fuse_5x20mm
+        symbol Device:Fuse
+        mount tht
+        mfg Littelfuse
+        mfg_part 0215001.MXP
+        mouser 576-215-1.5
+        desc "FUSE 5X20MM 1.5A SLOW"
+    }
+}

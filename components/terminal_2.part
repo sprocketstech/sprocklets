@@ -1,0 +1,15 @@
+component terminal_2 {
+    kind connector
+
+    pin 1 1
+    pin 2 2
+    variant default {
+        footprint sprocklets:1776275-2
+        symbol sprocklets:1776275-2
+        mount tht
+        mfg PhoenixContact
+        mfg_part 1776275-2
+        mouser 651-1776275-2
+        desc "TERM BLOCK 2POS 3.5MM"
+    }
+}

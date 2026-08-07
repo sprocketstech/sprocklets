@@ -15,6 +15,6 @@ component cog_out {
         mfg Samtec
         mfg_part TSW-106-16-G-S-RA
         mouser 200-TSW-106-16-G-S-RA
-        desc "CONN HEADER SMD 6POS 2.54MM"
+        desc "CONN HEADER 6POS 2.54MM RA THT"
     }
 }

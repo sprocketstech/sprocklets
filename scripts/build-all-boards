@@ -1,0 +1,125 @@
+#!/usr/bin/env bash
+# Build hardware (+ firmware when present) for every board under boards/.
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=lib/board-hardware.sh
+source "$SCRIPT_DIR/lib/board-hardware.sh"
+# shellcheck source=lib/board-firmware.sh
+source "$SCRIPT_DIR/lib/board-firmware.sh"
+
+ROOT="$(board_hardware_root)"
+HARDWARE_ONLY=0
+CONTINUE_ON_ERROR=1
+PIO_TARGET=""
+BOARDS=()
+
+usage() {
+  echo "Usage: scripts/build-all-boards [options] [board...]" >&2
+  echo "  With no board names, builds every board that has a tht schematic." >&2
+  echo "" >&2
+  echo "Options:" >&2
+  echo "  --hardware-only   Skip firmware builds" >&2
+  echo "  --fail-fast       Stop on the first failing board" >&2
+  echo "  --pio-target T    Pass T to build-firmware (e.g. upload)" >&2
+  echo "" >&2
+  echo "Environment: SBARDC, SPRKC, PIO, KICAD_CLI" >&2
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    --hardware-only)
+      HARDWARE_ONLY=1
+      shift
+      ;;
+    --fail-fast)
+      CONTINUE_ON_ERROR=0
+      shift
+      ;;
+    --pio-target)
+      if [[ $# -lt 2 ]]; then
+        echo "error: --pio-target requires a value" >&2
+        exit 1
+      fi
+      PIO_TARGET="$2"
+      shift 2
+      ;;
+    --)
+      shift
+      break
+      ;;
+    -*)
+      echo "error: unknown option $1" >&2
+      usage
+      exit 1
+      ;;
+    *)
+      BOARDS+=("$1")
+      shift
+      ;;
+  esac
+done
+
+if [[ ${#BOARDS[@]} -eq 0 ]]; then
+  mapfile -t BOARDS < <(list_all_boards "$ROOT")
+fi
+
+if [[ ${#BOARDS[@]} -eq 0 ]]; then
+  echo "error: no boards found under boards/" >&2
+  exit 1
+fi
+
+
+ensure_sboardc
+
+cd "$ROOT"
+
+built=()
+skipped=()
+failed=()
+
+for board in "${BOARDS[@]}"; do
+  if ! board_has_schematic "$ROOT" "$board"; then
+    echo "==> skip $board (no $(basename "$board").kicad_sch)"
+    skipped+=("$board")
+    continue
+  fi
+
+  echo "==> build $board"
+  if ! "$SCRIPT_DIR/build-hardware" "$board"; then
+    failed+=("$board")
+    if [[ "$CONTINUE_ON_ERROR" -eq 0 ]]; then
+      break
+    fi
+    continue
+  fi
+
+  if [[ "$HARDWARE_ONLY" -eq 0 ]]; then
+    project="$(find_firmware_project "$ROOT" "$board" || true)"
+    if [[ -n "$project" && -f "$project/platformio.ini" ]]; then
+      if ! "$SCRIPT_DIR/build-firmware" "$board" ${PIO_TARGET:+"$PIO_TARGET"}; then
+        failed+=("$board")
+        if [[ "$CONTINUE_ON_ERROR" -eq 0 ]]; then
+          break
+        fi
+        continue
+      fi
+    fi
+  fi
+
+  built+=("$board")
+done
+
+echo ""
+echo "==> summary"
+echo "    built:   ${built[*]:-none}"
+echo "    skipped: ${skipped[*]:-none}"
+echo "    failed:  ${failed[*]:-none}"
+
+if [[ ${#failed[@]} -gt 0 ]]; then
+  exit 1
+fi

@@ -1,0 +1,16 @@
+component tactile_button {
+    kind switch
+
+    pin 1 A
+    pin 2 B
+
+    variant default {
+        footprint Button_Switch_THT:SW_PUSH_6mm_H5mm
+        symbol Switch:SW_Push
+        mount tht
+        mfg Omron
+        mfg_part B3U-1000P
+        mouser 688-B3U-1000P
+        desc "TACT SWITCH 6MM THT"
+    }
+}

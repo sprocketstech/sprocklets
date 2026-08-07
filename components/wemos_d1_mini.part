@@ -1,0 +1,30 @@
+component wemos_d1_mini {
+    kind mcu
+
+    pin RST 1
+    pin A0 2
+    pin D0 3
+    pin D5 4
+    pin D6 5
+    pin D7 6
+    pin D8 7
+    pin +3V3 8
+    pin +5V 9
+    pin GND 10
+    pin D4 11
+    pin D3 12
+    pin D2 13
+    pin D1 14
+    pin RX 15
+    pin TX 16
+
+    variant default {
+        footprint RF_Module:WEMOS_D1_mini_light
+        symbol RF_Module:WEMOS_D1_mini
+        mount tht
+        mfg Wemos
+        mfg_part D1_mini
+        mouser 473-1597255
+        desc "ESP8266 WEMOS D1 MINI MODULE"
+    }
+}

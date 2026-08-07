@@ -1,0 +1,48 @@
+board C-ESP-12 {
+    include controller_base
+
+    nets {
+        CHILD_PGM
+        CS
+        PGM
+    }
+
+    components {
+        R2 : 220resistor
+        R3 : 220resistor
+        R4 : 10kresistor
+        R5 : 220resistor
+        R7 : 10kresistor
+        R8 : 10kresistor
+        SW1 : tactile_button
+        SW2 : tactile_button
+        U1 : wemos_d1_mini
+    }
+
+    connect {
+        R2.2 -> net RST
+        R3.2 -> net PGM
+        R4.2 -> net CS
+        R5.2 -> net CHILD_PGM
+        R7.2 -> net SDA
+        R8.2 -> net SCL
+        SW1.1 -> net PGM
+        SW1.2 -> net GND
+        SW2.1 -> net RST
+        SW2.2 -> net GND
+        U1.+5V -> net GND
+        U1.A0 -> net ADC
+        U1.D0 -> net CS
+        U1.D1 -> net SDA
+        U1.D2 -> net SCL
+        U1.D3 -> net PGM
+        U1.D4 -> net CHILD_PGM
+        U1.D5 -> net RST
+        U1.GND -> net GND
+        U1.RST -> net RST
+        U1.RX -> net RX
+        U1.TX -> net TX
+    }
+
+    build tht { variant tht }
+}

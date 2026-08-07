@@ -56,6 +56,13 @@ func fromSchematic(opts Options) error {
 	}
 
 	preserved := loadPreservedComponents(opts.OutPath)
+	preservedIncludes := loadPreservedIncludes(opts.OutPath)
+	baseRefs := resolve.MergedBaseDesignators(preservedIncludes)
+	baseNets := resolve.MergedBaseNets(preservedIncludes)
+	if len(baseRefs) == 0 {
+		baseRefs = resolve.CogBaseDesignators
+		baseNets = resolve.CogBaseNets
+	}
 	placed, _ := sch.ReadPlacedComponents(opts.SchPath)
 
 	refsOnSch := map[string]sch.CompInst{}
@@ -81,7 +88,7 @@ func fromSchematic(opts Options) error {
 
 	deltaRefs := map[string]string{}
 	for ref, inst := range refsOnSch {
-		if resolve.CogBaseDesignators[ref] {
+		if baseRefs[ref] {
 			continue
 		}
 		partName, err := cat.LookupPart(inst.Value, inst.Footprint, inst.Fields["MFG_PART"])
@@ -109,7 +116,7 @@ func fromSchematic(opts Options) error {
 		var deltaNodes []struct{ ref, pin string }
 		hasBase := false
 		for _, node := range net.Nodes {
-			if resolve.CogBaseDesignators[node.Ref] {
+			if baseRefs[node.Ref] {
 				hasBase = true
 				continue
 			}
@@ -127,8 +134,8 @@ func fromSchematic(opts Options) error {
 			continue
 		}
 		netName := net.Name
-		useNet := hasBase || resolve.CogBaseNets[netName] || len(deltaNodes) > 1
-		if useNet && !resolve.CogBaseNets[netName] {
+		useNet := hasBase || baseNets[netName] || len(deltaNodes) > 1
+		if useNet && !baseNets[netName] {
 			declNets[netName] = true
 		}
 		for _, dn := range deltaNodes {
@@ -167,11 +174,11 @@ func fromSchematic(opts Options) error {
 	}
 
 	form := opts.Form
-	if form == "" {
+	if form == "" && strings.HasPrefix(boardName, "G-") {
 		form = "1su_wtiny"
 	}
 	fw := opts.Firmware
-	if fw == "" {
+	if fw == "" && strings.HasPrefix(boardName, "G-") {
 		fw = fmt.Sprintf("firmware/%s.sprk", boardName)
 	}
 	builds := opts.BuildLines
@@ -184,9 +191,15 @@ func fromSchematic(opts Options) error {
 	}
 
 	var b strings.Builder
+	includeLine := "    include cog_base\n\n"
+	if len(preservedIncludes) > 0 {
+		includeLine = fmt.Sprintf("    include %s\n\n", preservedIncludes[0])
+	}
 	b.WriteString(fmt.Sprintf("board %s {\n", boardName))
-	b.WriteString(fmt.Sprintf("    form %s\n", form))
-	b.WriteString("    include cog_base\n\n")
+	if form != "" {
+		b.WriteString(fmt.Sprintf("    form %s\n", form))
+	}
+	b.WriteString(includeLine)
 	if len(nets) > 0 {
 		b.WriteString("    nets {\n")
 		for _, n := range nets {
@@ -204,13 +217,23 @@ func fromSchematic(opts Options) error {
 		b.WriteString(w + "\n")
 	}
 	b.WriteString("    }\n\n")
-	b.WriteString(fmt.Sprintf("    firmware sprk %q\n\n", fw))
+	if fw != "" {
+		b.WriteString(fmt.Sprintf("    firmware sprk %q\n\n", fw))
+	}
 	for _, line := range builds {
 		b.WriteString(line + "\n")
 	}
 	b.WriteString("}\n")
 
 	return os.WriteFile(opts.OutPath, []byte(b.String()), 0o644)
+}
+
+func loadPreservedIncludes(sboardPath string) []string {
+	f, err := parseSboardFile(sboardPath)
+	if err != nil || f.Board == nil {
+		return nil
+	}
+	return append([]string(nil), f.Board.Includes...)
 }
 
 func loadPreservedComponents(sboardPath string) map[string]string {

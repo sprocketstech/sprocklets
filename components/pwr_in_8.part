@@ -1,0 +1,22 @@
+component pwr_in_8 {
+    kind connector
+
+    pin +5V 1
+    pin GND 2
+    pin +3V3 3
+    pin TX 4
+    pin RX 5
+    pin GPIO0 6
+    pin RST 7
+    pin ADC 8
+
+    variant default {
+        footprint sprocklets:SAMTEC_SSW-108-02-G-S-RA
+        symbol sprocklets:SSW-108-02-G-S-RA
+        mount tht
+        mfg Samtec
+        mfg_part SSW-108-02-G-S-RA
+        mouser 200-SSW-108-02-G-S-RA
+        desc "CONN SOCKET 8POS 2.54MM RA THT"
+    }
+}

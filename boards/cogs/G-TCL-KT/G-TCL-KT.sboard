@@ -1,0 +1,21 @@
+board G-TCL-KT {
+    form 1su_wtiny
+    include cog_base
+
+    nets {
+        TCPLUS
+    }
+
+    components {
+        J3 : terminal_2
+    }
+
+    connect {
+        J3.1 -> net GND
+        J3.2 -> net TCPLUS
+    }
+
+    firmware sprk "firmware/G-TCL-KT.sprk"
+
+    build tht { variant tht }
+}

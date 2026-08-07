@@ -73,7 +73,12 @@ func Firmware(cfg Config) error {
 }
 
 func defaultLibSubdir(boardName string) string {
-	// G-LED-5V → gled5v
+	switch boardName {
+	case "G-LED-5V":
+		return "gled5v"
+	case "G-LED-WS":
+		return "gledws"
+	}
 	s := strings.ToLower(boardName)
 	s = strings.TrimPrefix(s, "g-")
 	return s

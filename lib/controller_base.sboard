@@ -1,0 +1,40 @@
+board controller_base {
+    nets {
+        +5V 2A
+        GND 2A
+        +3V3
+        SDA
+        SCL
+        CPGM
+        CPGM_OUT
+        TX
+        RX
+        GPIO0
+        RST
+        ADC
+    }
+
+    components {
+        J1 : pwr_in_8
+        J2 : cog_out
+    }
+
+    connect {
+        J1.+5V      -> net +5V
+        J2.+5V      -> net +5V
+        J1.GND      -> net GND
+        J2.GND      -> net GND
+        J1.+3V3     -> net +3V3
+        J2.+3V3     -> net +3V3
+
+        J2.SDA      -> net SDA
+        J2.SCL      -> net SCL
+        J2.CPGM_OUT -> net CPGM_OUT
+
+        J1.TX    -> net TX
+        J1.RX    -> net RX
+        J1.GPIO0 -> net GPIO0
+        J1.RST   -> net RST
+        J1.ADC   -> net ADC
+    }
+}

@@ -1,0 +1,23 @@
+board structure_terminator {
+    nets {
+        +5V
+        GND
+        +3V3
+        SDA
+        SCL
+        CPGM
+    }
+
+    components {
+        J1 : cog_in
+    }
+
+    connect {
+        J1.+5V  -> net +5V
+        J1.GND  -> net GND
+        J1.+3V3 -> net +3V3
+        J1.SDA  -> net SDA
+        J1.SCL  -> net SCL
+        J1.CPGM -> net CPGM
+    }
+}

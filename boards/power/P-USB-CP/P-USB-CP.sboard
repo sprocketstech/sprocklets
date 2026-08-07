@@ -1,0 +1,32 @@
+board P-USB-CP {
+    include power_base
+
+    components {
+        D1 : blue_led
+        FH1 : fuseholder_5x20
+        J2 : usb_c_tht
+        R1 : 10kresistor
+        R2 : 10kresistor
+        R3 : 220resistor
+        U1 : ap2115
+    }
+
+    connect {
+        J2.VBUS -> FH1.A
+        FH1.B -> net +5V
+        J2.GND -> net GND
+        J2.SHIELD -> net GND
+        U1.VIN -> net +5V
+        U1.GND -> net GND
+        U1.+3V3 -> net +3V3
+        U1.EN -> net +5V
+        R1.1 -> net +5V
+        R1.2 -> D1.ANODE
+        D1.CATHODE -> R3.1
+        R3.2 -> net GND
+        R2.1 -> net +5V
+        R2.2 -> net ADC
+    }
+
+    build tht { variant tht }
+}

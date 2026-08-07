@@ -1,0 +1,12 @@
+board S-CRN-02 {
+    form 1su_wtiny
+    include structure_passthrough
+
+    components {
+    }
+
+    connect {
+    }
+
+    build tht { variant tht }
+}

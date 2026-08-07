@@ -1,0 +1,30 @@
+component 4k7resistor {
+    kind resistor
+    value 4.7k
+    tol 1%
+
+    pin 1 A
+    pin 2 B
+
+    variant smt_0805 {
+        package "0805"
+        footprint Resistor_SMD:R_0805_2012Metric
+        symbol Device:R
+        mount smd
+        mfg Vishay
+        mfg_part CRCW08054K70FKEAC
+        mouser 71-CRCW0805-4.7K-E3
+        desc "RES 4.7K OHM 1% 0805"
+    }
+
+    variant tht {
+        package axial
+        footprint Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal
+        symbol Device:R
+        mount tht
+        mfg Yageo
+        mfg_part CFR-25JB-52-4K7
+        mouser 603-CFR-25JB-52-4K7
+        desc "RES 4.7K OHM 5% AXIAL"
+    }
+}

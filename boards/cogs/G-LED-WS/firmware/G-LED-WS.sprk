@@ -1,0 +1,89 @@
+import "sprocklet.sprk";
+import "sprocklet_switch.sprk";
+
+enum DLEDWS_SW_ACTION
+{
+    DLEDWS_ACTION_NONE = 0 (description="No action");
+    DLEDWS_ACTION_TOGGLE_LED (description="Toggle the LED");
+    DLEDWS_ACTION_LED_OFF (description="Turn the LED off");
+    DLEDWS_ACTION_LED_ON (description="Turn the LED on");
+}
+
+<<sprocklet>>
+entity DLEDWS (device_id = 0xde02, device_version = 0x0001)
+{
+    switchAction: DLEDWS_SW_ACTION = DLEDWS_ACTION_NONE
+    (
+        friendly="sw_action",
+        description="The action to take when the switch is pressed"
+    );
+    switchType: DSPROCKLET_SWITCH_TYPE = DSPROCKLET_SWITCH_NONE
+    (
+        friendly="sw_type",
+        description="The type of switch attached"
+    );
+    switchAge: uint16 = 1000
+    (
+        friendly="age",
+        description="The time to hold the switch's state (in ms)"
+    );
+    switchToggleState: uint8 = 0
+    (
+        readonly = true,
+        friendly="sw_state",
+        description="The state of the switch if a toggle switch",
+        value_true="Switch on",
+        value_false="Switch off"
+    );
+    switchMomentaryClickCount: uint8 = 0
+    (
+        readonly = true,
+        friendly="sw_click_count",
+        description="The number of clicks if a momentary switch"
+    );
+    switchMomentaryPressDuration: uint32 = 0
+    (
+        readonly = true,
+        friendly="sw_press_dur",
+        description="The length of the press if a momentary switch (in ms)"
+    );
+    numLeds: uint8 = 8
+    (
+        friendly="num_leds",
+        description="The number of LEDs in the strip (1-80)",
+        value_min="1",
+        value_max="80"
+    );
+    ledState: boolean = 1
+    (
+        friendly="led_state",
+        description="The state of the LEDs",
+        value_true="All LEDs on",
+        value_false="All LEDs off"
+    );
+    globalBrightness: uint8 = 255
+    (
+        friendly="global_brightness",
+        description="Set the brightness of all LEDs (0=off, 255=full bright)"
+    );
+    globalRed: uint8 = 0
+    (
+        friendly="global_red",
+        description="Set the red value of all LEDs (0=no red, 255=full red)"
+    );
+    globalGreen: uint8 = 0
+    (
+        friendly="global_green",
+        description="Set the green value of all LEDs (0=no green, 255=full green)"
+    );
+    globalBlue: uint8 = 0
+    (
+        friendly="global_blue",
+        description="Set the blue value of all LEDs (0=no blue, 255=full blue)"
+    );
+    RGBStart: uint8
+    (
+        friendly="rgb_start",
+        description="Start of per-LED GRB bytes in the register map (3 bytes per LED)"
+    );
+}

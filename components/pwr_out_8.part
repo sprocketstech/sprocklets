@@ -1,0 +1,22 @@
+component pwr_out_8 {
+    kind connector
+
+    pin +5V 1
+    pin GND 2
+    pin +3V3 3
+    pin TX 4
+    pin RX 5
+    pin GPIO0 6
+    pin RST 7
+    pin ADC 8
+
+    variant default {
+        footprint sprocklets:SAMTEC_TSW-108-16-G-S-RA
+        symbol sprocklets:TSW-108-16-G-S-RA
+        mount tht
+        mfg Samtec
+        mfg_part TSW-108-16-G-S-RA
+        mouser 200-TSW-108-16-G-S-RA
+        desc "CONN HEADER 8POS 2.54MM RA THT"
+    }
+}

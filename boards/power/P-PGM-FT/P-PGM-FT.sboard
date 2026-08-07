@@ -1,0 +1,15 @@
+board P-PGM-FT {
+    include power_base
+
+    components {
+        J2 : ftdi_6pin
+        U1 : ap2115
+    }
+
+    connect {
+        J2.TXD -> net RX
+        J2.VCC -> net TX
+    }
+
+    build tht { variant tht }
+}

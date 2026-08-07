@@ -69,6 +69,22 @@ sboardc bom boards/cogs/G-LED-5V/G-LED-5V.sboard -build tht
 - Open the variant `.kicad_pro` in KiCad, then **Tools → Update PCB from Schematic**
 - PCB layout is hand-edited in KiCad (not generated)
 
+## G-LED-WS
+
+Ported from legacy `D-LED-WS` (WS2812 strip driver).
+
+```bash
+sboardc import ../old/sprocklets/circuits/drivers/D-LED-WS/D-LED-WS.kicad_sch \
+  -o boards/cogs/G-LED-WS/G-LED-WS.kicad_sch
+./scripts/build G-LED-WS
+```
+
+- `include cog_base` — chain + ATtiny85
+- Delta: 5-pos strip terminal (`terminal_5`), `lv1t34` (74LV1T34), R2 — WS2812 data on PB3, switch on PB4
+- Base schematic uses **smt_0805** parts (`build tht { variant smt_0805 }`); `smt_0402` is the second build
+- Device ID `0xde02` in `firmware/G-LED-WS.sprk`
+- BOM: `bin/G-LED-WS/G-LED-WS-{tht,0402}.bom.xlsx`
+
 ## Semantic checks (`ResolveBoard`)
 
 During `build`, the resolver validates:

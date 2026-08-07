@@ -1,0 +1,17 @@
+component usb_c_tht {
+    kind connector
+
+    pin VBUS A1
+    pin GND A12
+    pin SHIELD S1
+
+    variant default {
+        footprint Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12
+        symbol Connector:USB_C_Receptacle_USB2.0
+        mount tht
+        mfg HRO
+        mfg_part TYPE-C-31-M-12
+        mouser 490-TYPE-C-31-M-12
+        desc "USB-C RECEPTACLE THT 16P POWER"
+    }
+}

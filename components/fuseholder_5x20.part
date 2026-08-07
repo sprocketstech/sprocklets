@@ -1,0 +1,16 @@
+component fuseholder_5x20 {
+    kind connector
+
+    pin A 1
+    pin B 2
+
+    variant default {
+        footprint Fuse:Fuseholder_Clip-5x20mm_Littelfuse_521_Lateral_P17.00x5.00mm_D1.30mm_Horizontal
+        symbol Device:Fuse
+        mount tht
+        mfg Littelfuse
+        mfg_part 521
+        mouser 710-521
+        desc "FUSE HOLDER 5X20MM THT"
+    }
+}

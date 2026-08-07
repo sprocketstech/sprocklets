@@ -1,0 +1,12 @@
+board S-TRM-01 {
+    form 1su_wtiny
+    include structure_terminator
+
+    components {
+    }
+
+    connect {
+    }
+
+    build tht { variant tht }
+}

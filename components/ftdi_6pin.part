@@ -1,0 +1,20 @@
+component ftdi_6pin {
+    kind connector
+
+    pin GND 1
+    pin CTS 2
+    pin VCC 3
+    pin TXD 4
+    pin RXD 5
+    pin RTS 6
+
+    variant default {
+        footprint Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical
+        symbol Connector:Conn_01x06_Pin
+        mount tht
+        mfg FTDI
+        mfg_part TTL-232R
+        mouser 768-FT232RL
+        desc "FTDI 6PIN HEADER THT"
+    }
+}

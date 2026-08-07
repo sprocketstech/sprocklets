@@ -26,6 +26,8 @@ func main() {
 		validateCmd(os.Args[2:])
 	case "import":
 		importCmd(os.Args[2:])
+	case "migrate":
+		migrateCmd(os.Args[2:])
 	case "build":
 		buildCmd(os.Args[2:])
 	case "bom":
@@ -45,7 +47,10 @@ func usage() {
 Usage:
   sboardc version
   sboardc validate <path>...
-  sboardc import <D-LED-5V.kicad_sch> [-o G-LED-5V.kicad_sch]
+  sboardc import <legacy.kicad_sch> [-o <board>.kicad_sch]
+  sboardc import --board <name> <legacy.kicad_sch> [-o <board>.kicad_sch]
+  sboardc migrate [--legacy <old-repo>] <board>...
+  sboardc migrate --all [--legacy <old-repo>]
   sboardc build <file.sboard>
   sboardc bom <file.sboard> [-build <name>]
 
@@ -183,19 +188,55 @@ func buildNames(prog *resolve.Program) string {
 
 func importCmd(args []string) {
 	if len(args) == 0 {
-		fmt.Fprintln(os.Stderr, "import: expected legacy D-LED-5V.kicad_sch")
+		fmt.Fprintln(os.Stderr, "import: expected legacy .kicad_sch (or --board <name> ...)")
 		os.Exit(1)
 	}
-	src := args[0]
-	dst := strings.TrimSuffix(filepath.Base(src), ".kicad_sch")
-	dst = strings.Replace(dst, "D-LED-5V", "G-LED-5V", 1) + ".kicad_sch"
-	for i := 1; i < len(args); i++ {
-		if args[i] == "-o" && i+1 < len(args) {
+	boardName := ""
+	dst := ""
+	var positional []string
+	for i := 0; i < len(args); i++ {
+		switch args[i] {
+		case "--board":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "import: --board requires a value")
+				os.Exit(1)
+			}
+			boardName = args[i+1]
+			i++
+		case "-o":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "import: -o requires a value")
+				os.Exit(1)
+			}
 			dst = args[i+1]
 			i++
+		default:
+			positional = append(positional, args[i])
 		}
 	}
-	if err := emit.ImportDLED5V(src, dst); err != nil {
+	if len(positional) == 0 {
+		fmt.Fprintln(os.Stderr, "import: expected legacy .kicad_sch")
+		os.Exit(1)
+	}
+	src := positional[0]
+	if dst == "" {
+		base := strings.TrimSuffix(filepath.Base(src), ".kicad_sch")
+		base = strings.Replace(base, "D-LED-5V", "G-LED-5V", 1)
+		base = strings.Replace(base, "D-LED-WS", "G-LED-WS", 1)
+		base = strings.Replace(base, "S-TCL-KT", "G-TCL-KT", 1)
+		if boardName != "" {
+			dst = boardName + ".kicad_sch"
+		} else {
+			dst = base + ".kicad_sch"
+		}
+	}
+	var err error
+	if boardName != "" {
+		err = emit.ImportBoard(boardName, src, dst)
+	} else {
+		err = emit.ImportLegacySchematic(src, dst)
+	}
+	if err != nil {
 		fmt.Fprintf(os.Stderr, "import: %v\n", err)
 		os.Exit(1)
 	}
@@ -206,6 +247,62 @@ func importCmd(args []string) {
 		_ = emit.WriteFpLibTable(boardDir, repoRoot)
 	}
 	fmt.Printf("imported %s\n", dst)
+}
+
+func migrateCmd(args []string) {
+	legacyRoot := filepath.Join("..", "old", "sprocklets")
+	var boards []string
+	for i := 0; i < len(args); i++ {
+		switch args[i] {
+		case "--legacy":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "migrate: --legacy requires a path")
+				os.Exit(1)
+			}
+			legacyRoot = args[i+1]
+			i++
+		case "--all":
+			for _, spec := range emit.LegacyBoardCatalog {
+				boards = append(boards, spec.BoardName)
+			}
+		default:
+			boards = append(boards, args[i])
+		}
+	}
+	if len(boards) == 0 {
+		fmt.Fprintln(os.Stderr, "migrate: expected <board>... or --all")
+		os.Exit(1)
+	}
+	repoRoot, err := findRepoRoot()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "migrate: %v\n", err)
+		os.Exit(1)
+	}
+	legacyRoot, err = filepath.Abs(legacyRoot)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "migrate: %v\n", err)
+		os.Exit(1)
+	}
+	failed := false
+	for _, board := range boards {
+		boardDir, err := emit.FindBoardDirByName(repoRoot, board)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "migrate %s: %v\n", board, err)
+			failed = true
+			continue
+		}
+		if err := emit.MigrateLegacyBoard(legacyRoot, boardDir, board); err != nil {
+			fmt.Fprintf(os.Stderr, "migrate %s: %v\n", board, err)
+			failed = true
+			continue
+		}
+		_ = emit.WriteSymLibTable(boardDir, repoRoot)
+		_ = emit.WriteFpLibTable(boardDir, repoRoot)
+		fmt.Printf("migrated %s -> %s\n", board, boardDir)
+	}
+	if failed {
+		os.Exit(1)
+	}
 }
 
 func findRepoRoot() (string, error) {

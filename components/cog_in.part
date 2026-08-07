@@ -15,6 +15,6 @@ component cog_in {
         mfg Samtec
         mfg_part SSW-106-02-G-S-RA
         mouser 200-SSW-106-02-G-S-RA
-        desc "CONN SOCKET SMD 6POS 2.54MM"
+        desc "CONN SOCKET 6POS 2.54MM RA THT"
     }
 }
