@@ -1,8 +1,8 @@
 # Sprocklets
 
-Implementation repository for the [Sprocklets modular hardware ecosystem](../sprocklets_spec/). Board descriptions are written in a small DSL, compiled to [atopile](https://atopile.io/) (`.ato`), and built to KiCad layouts, BOMs, and 3D models under `obj/`.
+Implementation repository for the [Sprocklets modular hardware ecosystem](../sprocklets_spec/). Board descriptions are written in a small DSL (`.part` / `.sboard`), compiled to KiCad schematics by **`sboardc`**, with PCB layout hand-edited in KiCad.
 
-Normative specs (connectors, mechanical grid, protocol, naming) live in **`sprocklets_spec`**. This repo holds source DSL, the **`sboardc`** and **`sprkc`** compilers (Go), firmware (`.sprk` + PlatformIO), and build scripts.
+Normative specs (connectors, mechanical grid, protocol, naming) live in **`sprocklets_spec`**. This repo holds the component catalog, board DSL, **`sboardc`** and **`sprkc`** compilers (Go), firmware (`.sprk` + PlatformIO), and build scripts.
 
 ---
 
@@ -10,48 +10,13 @@ Normative specs (connectors, mechanical grid, protocol, naming) live in **`sproc
 
 ### Prerequisites
 
-Install these once on your machine:
-
 | Tool | Purpose | Install |
 |------|---------|---------|
 | **Go** 1.26+ | `sboardc` / `sprkc` compilers | [go.dev/dl](https://go.dev/dl/) |
-| **atopile** (`ato`) | KiCad project generation, ERC/DRC, BOM, 3D | See [Installing atopile](#installing-atopile) below |
-| **KiCad** 8+ | PCB layout, STEP export, panelization | OS package manager or [kicad.org](https://www.kicad.org/download/) |
+| **KiCad** 10 | Schematic review, PCB layout, STEP export | [kicad.org](https://www.kicad.org/download/) |
 | **PlatformIO** | Cog firmware (ATtiny85) | `pip install platformio` or VS Code extension |
-| **sprkc** | Cog register-map codegen from `.sprk` | `go install ./tools/sprkc/...` (from repo root) |
 
-### Installing atopile
-
-atopile’s web docs moved into the editor; use one of these paths to get the `ato` CLI (required by `./scripts/build`).
-
-**Option A — VS Code / Cursor extension (easiest)**
-
-1. Install the [atopile extension](https://marketplace.visualstudio.com/items?itemName=atopile.atopile) in VS Code or Cursor.
-2. Allow the extension to finish its `uv` setup when prompted.
-3. Confirm: `ato --version`
-
-The extension also provides 3D preview and GLB export. Quickstart and language reference live in the editor sidebar.
-
-**Option B — `uv` (CLI-only, Linux and other platforms)**
-
-```bash
-# Install uv if needed: https://docs.astral.sh/uv/getting-started/installation/
-curl -LsSf https://astral.sh/uv/install.sh | sh
-
-uv tool install atopile
-# On first install, uv may print a command to add its bin dir to PATH — run it.
-
-ato --version
-```
-
-**Option C — Homebrew (macOS)**
-
-```bash
-brew install atopile/tap/atopile
-ato --version
-```
-
-Sprocklets targets atopile **0.14+** (see generated `ato.yaml` in `obj/`). KiCad is separate — install it when you need to open or route the generated PCB.
+`kicad-cli` is optional — used for ERC/netlist cross-checks when available. `sboardc build` does not modify tht schematic footprints or run `sch upgrade`.
 
 ### Clone and build tools
 
@@ -59,50 +24,53 @@ Sprocklets targets atopile **0.14+** (see generated `ato.yaml` in `obj/`). KiCad
 git clone <sprocklets-url> sprocklets
 cd sprocklets
 
-# sboardc + sprkc (each tool is its own Go module; go.work wires them from repo root)
 go install ./tools/sboardc/...
 go install ./tools/sprkc/...
 
-# verify
 sboardc version
 sprkc version
-ato --version
 ```
 
-### Build a board
-
-All generated artifacts go under **`obj/`** (gitignored). Source tree stays DSL + firmware only.
+### Build a board (hardware)
 
 ```bash
-go install ./tools/sboardc/...
-go install ./tools/sprkc/...
-
-sboardc version
 sboardc validate ./components ./lib ./boards
-sboardc compile boards/cogs/G-EXAMPLE/G-EXAMPLE.sboard -o obj/G-EXAMPLE
+./scripts/build G-LED-5V
 
-# Full pipeline: sboardc + atopile (smt + tht variants)
-./scripts/build G-EXAMPLE
-
-# Or manually after compile:
-cd obj/G-EXAMPLE && ato build smt && ato build tht
+# Open in KiCad (tht is the default project)
+kicad boards/cogs/G-LED-5V/G-LED-5V.kicad_pro
 ```
 
-Outputs per variant in `obj/<BOARD>/build/`:
+`sboardc build` writes next to the `.sboard` source:
 
-- KiCad project (`.kicad_pcb`, `.kicad_sch`)
-- Gerbers, BOM, pick-and-place
-- 3D (GLB / STEP) for case builder
+| Output | Notes |
+|--------|--------|
+| `G-LED-5V.kicad_pro` | Single project file (tht schematic) |
+| `G-LED-5V.kicad_sch` | tht variant schematic |
+| `G-LED-5V-smt_0805.kicad_sch` | SMD 0805 variant |
+| `G-LED-5V-smt_0402.kicad_sch` | SMD 0402 variant |
+| `sym-lib-table`, `fp-lib-table` | Point at `components/symbols` and `components/footprints` |
+
+PCB layout (`.kicad_pcb`) is **not** generated — create and maintain it in KiCad.
 
 ### Firmware (cogs)
 
 ```bash
-sprkc generate registers \
-  -include firmware/lib/definitions \
-  -o firmware/G-LED-5V/lib/registers.h \
-  firmware/G-LED-5V/G-LED-5V.sprk
-# PlatformIO build/upload in firmware/G-LED-5V/
+# Codegen from .sprk (registers.h, init.cpp, JSON)
+sprkc build boards/cogs/G-LED-5V/firmware
+
+# Codegen + PlatformIO build
+./scripts/build-firmware G-LED-5V
 ```
+
+### Host SDK headers
+
+```bash
+./scripts/generate-sdk
+# or: sprkc sdk
+```
+
+Generates `sprocklets.h`, `switch.h`, and `G-*.h` register/enum defines for controllers and ESPHome.
 
 ---
 
@@ -125,48 +93,33 @@ See [sprocklets_spec/hardware](../sprocklets_spec/hardware/README.md) for electr
 
 ```
 components/*.part          ─┐
-boards/cogs/G-*.sboard     ─┼─► sboardc (Go) ─► obj/<board>/*.ato
-lib/*.sboard (fragments)   ─┘         │
-                                      ▼
-                              atopile (ato build) ─► obj/<board>/build/
+lib/*.sboard (fragments)   ─┼─► sboardc build ─► boards/cogs/<G-*>/*.kicad_sch
+boards/**/*.sboard         ─┘                  └── <G-*>.kicad_pro
 ```
 
-- **Never commit** `obj/` — it is entirely generated.
-- **Never hand-edit** emitted `.ato` — treat it like `registers.h` from sprkc.
+- **Edit:** `components/*.part`, `boards/**/*.sboard`, `lib/*.sboard`, hand-edited `.kicad_pcb`
+- **Generated (gitignored):** `.kicad_sch`, `.kicad_pro` under `boards/cogs/<G-*>/`
+- **Never hand-edit** generated schematics — fix the DSL and rebuild
 
-### `sboardc` — AST-first compiler (like sprkc)
-
-```
-  Lex/parse     Parse        Typed        Resolve        Emit
- .part      →  AST      →   checks    →  imports,   →  .ato
- .sboard                    validate     nets,          ato.yaml
-                                         variants
-```
+### `sboardc` — hardware DSL compiler
 
 | Phase | Responsibility |
 |-------|----------------|
 | **Parse** | `.part` and `.sboard` → AST |
-| **Resolve** | Component refs, `include cog_base`, nets, build variants |
-| **Validate** | Unknown parts, dangling nets, spec constraints |
-| **Emit** | `.ato` + generated `ato.yaml` into `obj/` |
+| **Resolve** | `include` merge, component refs, nets, build variants |
+| **Validate** | Unknown parts/pins, dangling nets, cog policy, missing `.sprk` |
+| **Emit** | KiCad `.kicad_pro` + per-variant `.kicad_sch` with BOM properties |
 
-CLI: `sboardc compile`, `sboardc validate`, `sboardc fmt` (planned).
-
-### atopile
-
-External toolchain. Reads generated `obj/<board>/` and produces KiCad + manufacturing data. Two build targets per cog board:
-
-- **`smt`** — production (0805/0402 SMD)
-- **`tht`** — through-hole (prototyping, hand assembly)
+CLI: `sboardc validate`, `sboardc build`, `sboardc version`.
 
 ### Firmware (parallel track)
 
 | Layer | Tool | Source | Output |
 |-------|------|--------|--------|
-| Hardware | **sboardc** | `.sboard` / `.part` | `.ato` → KiCad / 3D |
+| Hardware | **sboardc** | `.sboard` / `.part` | KiCad schematics |
 | Firmware | **sprkc** | `.sprk` | `registers.h`, `init.cpp`, JSON |
 
-Board DSL links firmware: `firmware sprk "firmware/G-LED-5V/G-LED-5V.sprk"`.
+Board DSL links firmware (path relative to the `.sboard` file): `firmware sprk "firmware/G-LED-5V.sprk"`.
 
 ---
 
@@ -174,30 +127,13 @@ Board DSL links firmware: `firmware sprk "firmware/G-LED-5V/G-LED-5V.sprk"`.
 
 Two file kinds, one language (not YAML).
 
-### Component catalog — `components/*.part`
+### Component catalog — `components/`
 
-Named parts with variants and BOM metadata:
+- `*.part` — named parts, variants, BOM fields, KiCad symbol/footprint refs
+- `symbols/` — custom KiCad symbols (`sprocklets.kicad_sym`) when stock libs are insufficient
+- `footprints/` — custom footprints (`sprocklets.pretty/`)
 
-```
-component 800kresistor {
-    kind     resistor
-    value    800k
-    tol      1%
-
-    variant smt_0805 {
-        package   "0805"
-        footprint Resistor_SMD:R_0805_2012Metric
-        mfg       Yageo
-        mfg_part  RC0805FR-07800KL
-        mouser    603-RC0805FR-07800KL
-        desc      "RES 800K OHM 1% 0805"
-    }
-
-    variant tht { ... }
-}
-```
-
-Reuse existing parts — do not invent duplicate entries for the same value/package.
+See [components/README.md](components/README.md) for stock vs custom KiCad library strategy.
 
 ### Board — `boards/cogs/<G-*>/<G-*>.sboard`
 
@@ -208,17 +144,26 @@ board G-LED-5V {
     form 1su_wtiny
     include cog_base
 
-    use 800kresistor from LED_ANODE to +5V
-    use green_led    from LED_CATHODE to GND
+    nets { LED1_5; SW1 }
 
-    firmware sprk "firmware/G-LED-5V/G-LED-5V.sprk"
+    components {
+        J3 : terminal_4
+        Q1 : 2222a
+        R1 : 1kresistor
+        R2 : 220resistor
+    }
 
-    build smt { variant smt_0805 }
+    connect { ... }
+
+    firmware sprk "firmware/G-LED-5V.sprk"
+
     build tht { variant tht }
+    build smt_0805 { variant smt_0805 }
+    build smt_0402 { variant smt_0402 }
 }
 ```
 
-`include cog_base` expands to ATtiny85, LDO, chain connectors per [sprocklets_spec](../sprocklets_spec/hardware/connector-and-bus.md).
+`include cog_base` expands to chain In/Out + ATtiny85 per [sprocklets_spec](../sprocklets_spec/hardware/connector-and-bus.md). No LDO on standard cogs — `+3V3` is chain passthrough.
 
 ---
 
@@ -227,43 +172,42 @@ board G-LED-5V {
 ```
 sprocklets/
 ├── README.md
-├── components/              # *.part — component library (source)
+├── components/              # *.part catalog + symbols/ + footprints/
 ├── lib/                     # Shared .sboard fragments (cog_base, etc.)
 ├── boards/
-│   ├── cogs/                # G-* boards (*.sboard)
+│   ├── cogs/                # G-* boards (*.sboard + firmware/)
 │   ├── structure/           # S-* boards
 │   ├── controllers/         # C-* boards
 │   └── power/               # P-* boards
-├── firmware/                # .sprk + PlatformIO per G-* board
+├── firmware/                # shared libs, sprkc templates, SDK output
 ├── tools/
-│   ├── sboardc/             # hardware DSL compiler
+│   ├── sboardc/             # hardware DSL → KiCad
 │   └── sprkc/               # cog register-map compiler
-├── scripts/
-│   └── build                # sboardc + atopile wrapper
-└── obj/                     # gitignored — all generated output
+└── scripts/
+    ├── build                # sboardc wrapper
+    ├── build-firmware       # sprkc + PlatformIO
+    └── generate-sdk         # sprkc sdk
 ```
 
 ---
 
 ## Component library principles
 
-- **Named parts** — `800kresistor`, `10kresistor`, `1uFcap` (not generic parameterized entries in v1).
+- **Named parts** — `10kresistor`, `1kresistor`, `blue_led` (not generic parameterized entries in v1).
 - **Variants** — `smt_0805`, `smt_0402`, `tht` with full BOM fields (`mfg`, `mfg_part`, `mouser`, `desc`, `footprint`).
-- **Minimal BOM** — prefer single-function cog boards; reuse `components/` entries; no redundant passives; check `cog_base` before adding decoupling caps.
+- **Minimal BOM** — prefer single-function cog boards; reuse `components/` entries; no redundant passives.
 - **Spec alignment** — connectors, net names, and form factors must match `sprocklets_spec`.
 
 ---
 
 ## 3D and case builder
 
-Per build variant, export assembled board geometry from atopile / KiCad:
+Export assembled board geometry from KiCad after layout:
 
 - **STEP** — mechanical CAD / case design
-- **GLB** — web preview
+- **GLB** — web preview (KiCad or external tools)
 
 Case builder (separate project) imports STEP plus connector positions from spec.
-
-Panelization (rails, fiducials, V-score) is a **KiCad post-step** after `ato build` — rules in legacy `circuits/notes.txt`, to be codified in spec.
 
 ---
 
@@ -273,11 +217,9 @@ Cursor rules in [`.cursor/rules/`](.cursor/rules/) define guardrails for AI-assi
 
 | Rule | Scope |
 |------|--------|
-| `sprocklets-spec.mdc` | Normative spec: connectors, pinouts, ATtiny mux, mechanical, bus (always on) |
-| `sprocklets.mdc` | Repo workflow, naming, minimal BOM (always on) |
+| `sprocklets-spec.mdc` | Normative spec: connectors, pinouts, ATtiny mux, mechanical, bus |
+| `sprocklets.mdc` | Repo workflow, naming, minimal BOM |
 | `sboard-dsl.mdc` | `.part` / `.sboard` authoring |
-
-Read these before generating or editing board DSL.
 
 ---
 
@@ -293,7 +235,6 @@ Read these before generating or editing board DSL.
 
 ## Status
 
-- **`sboardc`** — v0.1 bootstrap (lex/parse/AST/resolve/stub emit); see `tools/sboardc/`
-- **`sprkc`** — v0.1 bootstrap (parse `.sprk`, `generate registers`); see `tools/sprkc/`
-- **Example board** — `G-EXAMPLE` for compile/validate smoke tests
-- **First production `G-*` board** — TBD
+- **`sboardc`** — v0.2: parse/validate/emit KiCad schematics; `cog_base` = chain connectors + ATtiny85
+- **`sprkc`** — v0.1: `build` + `sdk` for registers/init/json and host headers
+- **`G-LED-5V`** — first end-to-end reference board (hardware DSL + firmware)

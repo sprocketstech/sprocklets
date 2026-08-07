@@ -1,5 +1,48 @@
-// cog_base — standard ATtiny85 cog infrastructure (fragment, not a manufacturable board).
 board cog_base {
-    form 1su_wtiny
-    // ATtiny85, LDO, chain In/Out — emitted by sboardc from spec (stub)
+    nets {
+        +5V
+        +3V3
+        GND
+        SDA
+        SCL
+        CPGM
+        CPGM_OUT
+        MCU_PB3
+        MCU_PB4
+    }
+
+    components {
+        J1 : cog_in
+        J2 : cog_out
+        U1 : attiny85
+    }
+
+    connect {
+        J1.+5V      -> net +5V
+        J2.+5V      -> net +5V
+        J1.GND      -> net GND
+        J2.GND      -> net GND
+        J1.+3V3     -> net +3V3
+        J2.+3V3     -> net +3V3
+
+        J1.SDA      -> net SDA
+        J2.SDA      -> net SDA
+        U1.PB0      -> net SDA
+
+        J1.SCL      -> net SCL
+        J2.SCL      -> net SCL
+        U1.PB2      -> net SCL
+
+        J1.CPGM     -> net CPGM
+        U1.PB5      -> net CPGM
+
+        J2.CPGM_OUT -> net CPGM_OUT
+        U1.PB1      -> net CPGM_OUT
+
+        U1.VCC      -> net +3V3
+        U1.GND      -> net GND
+
+        U1.PB3      -> net MCU_PB3
+        U1.PB4      -> net MCU_PB4
+    }
 }

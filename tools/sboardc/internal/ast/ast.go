@@ -8,8 +8,8 @@ type Pos struct {
 
 // File is a parsed .part or .sboard file.
 type File struct {
-	Path string
-	Part *Component
+	Path  string
+	Part  *Component
 	Board *Board
 }
 
@@ -21,7 +21,14 @@ type Component struct {
 	Value    string
 	Tol      string
 	Power    string
+	Pins     []*Pin
 	Variants []*Variant
+}
+
+// Pin maps a logical pin name to a schematic/footprint pad number.
+type Pin struct {
+	Name   string
+	Number string
 }
 
 // Variant is a package/BOM variant of a component.
@@ -31,32 +38,49 @@ type Variant struct {
 	Fields map[string]string
 }
 
-// Board is a boards/**/*.sboard definition.
+// Board is a boards/**/*.sboard or lib fragment.
 type Board struct {
-	Name     string
-	Pos      Pos
-	Form     string
-	Includes []string
-	Uses     []*UseStmt
-	Connects []*ConnectStmt
-	Firmware *FirmwareStmt
-	Builds   []*BuildStmt
+	Name       string
+	Pos        Pos
+	Form       string
+	Includes   []string
+	Nets       []*NetDecl
+	Components []*Instance
+	Connect    []*Wire
+	Firmware   *FirmwareStmt
+	Builds     []*BuildStmt
 }
 
-// UseStmt connects a two-terminal part between nets.
-type UseStmt struct {
-	Pos       Pos
-	Part      string
-	FromNet   string
-	ToNet     string
+// NetDecl declares a net with optional ampacity (default 500mA applied in resolve).
+type NetDecl struct {
+	Pos     Pos
+	Name    string
+	Ampacity string // e.g. "2A", "500mA"; empty = default
 }
 
-// ConnectStmt assigns pins on a multi-terminal part.
-type ConnectStmt struct {
-	Pos    Pos
-	Part   string
-	Pins   map[string]string
+// Instance is a placed component (designator : part type).
+type Instance struct {
+	Pos         Pos
+	Designator  string
+	PartType    string
 }
+
+// Wire connects two endpoints in a connect block.
+type Wire struct {
+	Pos  Pos
+	From Endpoint
+	To   Endpoint
+}
+
+// Endpoint is either a net or component.pin.
+type Endpoint struct {
+	Pos        Pos
+	Net        string
+	Designator string
+	Pin        string
+}
+
+func (e Endpoint) IsNet() bool { return e.Net != "" }
 
 // FirmwareStmt links a sprk firmware definition.
 type FirmwareStmt struct {

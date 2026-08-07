@@ -1,0 +1,39 @@
+component attiny85 {
+    kind mcu
+
+    pin PB5 1
+    pin PB3 2
+    pin PB4 3
+    pin GND 4
+    pin PB0 5
+    pin PB1 6
+    pin PB2 7
+    pin VCC 8
+
+    variant smt_0805 {
+        footprint Package_SO:SOIC-8_3.9x4.9mm_P1.27mm
+        symbol MCU_Microchip_ATtiny:ATtiny85-20S
+        mfg Microchip
+        mfg_part ATTINY85-20SU
+        mouser 556-ATTINY85-20SU
+        desc "MCU 8-bit AVR 8K SOIC-8"
+    }
+
+    variant smt_0402 {
+        footprint Package_SO:SOIC-8_3.9x4.9mm_P1.27mm
+        symbol MCU_Microchip_ATtiny:ATtiny85-20S
+        mfg Microchip
+        mfg_part ATTINY85-20SU
+        mouser 556-ATTINY85-20SU
+        desc "MCU 8-bit AVR 8K SOIC-8"
+    }
+
+    variant tht {
+        footprint Package_DIP:DIP-8_W7.62mm_Socket
+        symbol MCU_Microchip_ATtiny:ATtiny85-20P
+        mfg Microchip
+        mfg_part ATTINY85-20PU
+        mouser 556-ATTINY85-20PU
+        desc "MCU 8-bit AVR 8K DIP-8"
+    }
+}

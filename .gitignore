@@ -1,10 +1,10 @@
-# Generated build output (sboardc + atopile + KiCad exports)
-/obj/
+bin/
 
 # Go
 /tools/sboardc/bin/
 
 # KiCad / EDA backups
+.history/
 *-backups/
 *.kicad_pcb-bak
 *.kicad_sch-bak

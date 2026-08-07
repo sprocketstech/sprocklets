@@ -6,23 +6,51 @@ import (
 	"testing"
 
 	"sprockets.tech/sprocklets/sboardc/internal/compile"
+	"sprockets.tech/sprocklets/sboardc/internal/emit"
 )
 
-func TestCompileExample(t *testing.T) {
+func TestBuildGLED5V(t *testing.T) {
 	repoRoot, err := findRepoRoot(t)
 	if err != nil {
 		t.Skip(err)
 	}
 	out := t.TempDir()
-	board := filepath.Join(repoRoot, "boards", "cogs", "G-EXAMPLE", "G-EXAMPLE.sboard")
-	if err := compile.Board(board, compile.Config{RepoRoot: repoRoot, OutDir: out}); err != nil {
+	board := filepath.Join(repoRoot, "boards", "cogs", "G-LED-5V", "G-LED-5V.sboard")
+	baseSch := filepath.Join(repoRoot, "boards", "cogs", "G-LED-5V", "G-LED-5V.kicad_sch")
+	if _, err := os.Stat(baseSch); err != nil {
+		t.Skip("G-LED-5V.kicad_sch not present")
+	}
+	data, err := os.ReadFile(baseSch)
+	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := os.Stat(filepath.Join(out, "G_EXAMPLE.ato")); err != nil {
+	if err := os.WriteFile(filepath.Join(out, "G-LED-5V.kicad_sch"), data, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := os.Stat(filepath.Join(out, "ato.yaml")); err != nil {
+	if err := emit.WriteSymLibTable(out, repoRoot); err != nil {
 		t.Fatal(err)
+	}
+	if err := emit.WriteFpLibTable(out, repoRoot); err != nil {
+		t.Fatal(err)
+	}
+	if err := compile.Board(board, compile.Config{RepoRoot: repoRoot, BoardDir: out}); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{
+		"G-LED-5V.kicad_pro",
+		"G-LED-5V.kicad_sch",
+		"smt_0805/G-LED-5V-smt_0805.kicad_sch",
+		"smt_0402/G-LED-5V-smt_0402.kicad_sch",
+		"smt_0805/G-LED-5V-smt_0805.kicad_pro",
+		"smt_0402/G-LED-5V-smt_0402.kicad_pro",
+		"smt_0805/G-LED-5V-smt_0805.kicad_pcb",
+		"smt_0402/G-LED-5V-smt_0402.kicad_pcb",
+		"smt_0805/sym-lib-table",
+		"smt_0805/fp-lib-table",
+	} {
+		if _, err := os.Stat(filepath.Join(out, name)); err != nil {
+			t.Fatalf("missing %s: %v", name, err)
+		}
 	}
 }
 

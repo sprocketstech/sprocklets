@@ -6,8 +6,10 @@ import (
 	"os"
 	"path/filepath"
 
+	"sprockets.tech/sprocklets/sprkc/internal/build"
 	"sprockets.tech/sprocklets/sprkc/internal/codegen"
 	"sprockets.tech/sprocklets/sprkc/internal/resolve"
+	"sprockets.tech/sprocklets/sprkc/internal/sdk"
 )
 
 const version = "0.1.0"
@@ -22,6 +24,10 @@ func main() {
 		fmt.Println(version)
 	case "generate":
 		generateCmd(os.Args[2:])
+	case "build":
+		buildCmd(os.Args[2:])
+	case "sdk":
+		sdkCmd(os.Args[2:])
 	case "help", "-h", "--help":
 		usage()
 	default:
@@ -37,9 +43,14 @@ func usage() {
 Usage:
   sprkc version
   sprkc generate <kind> [flags] <file.sprk>
+  sprkc build <firmware-project-dir>
+  sprkc sdk [-o <out-dir>]
 
-Kinds:
+Kinds (generate):
   registers   C++ register map (registers.h)
+  init        board init.cpp from sprk defaults
+  json        host integration JSON schema
+  sdk         host SDK header for one .sprk file
 
 Flags:
   -include path   Add import search path (repeatable)
@@ -49,8 +60,8 @@ Flags:
 Example:
   sprkc generate registers \
     -include firmware/lib/definitions \
-    -o firmware/G-LED-5V/lib/registers.h \
-    firmware/G-LED-5V/G-LED-5V.sprk
+    -o boards/cogs/G-LED-5V/firmware/lib/registers.h \
+    boards/cogs/G-LED-5V/firmware/G-LED-5V.sprk
 `)
 }
 
@@ -112,6 +123,44 @@ func generateCmd(args []string) {
 	fmt.Printf("wrote %s\n", outPath)
 }
 
+func buildCmd(args []string) {
+	if len(args) != 1 {
+		fmt.Fprintln(os.Stderr, "build: expected firmware project directory")
+		os.Exit(1)
+	}
+	projectDir, err := filepath.Abs(args[0])
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "build: %v\n", err)
+		os.Exit(1)
+	}
+	if err := build.Firmware(build.Config{ProjectDir: projectDir}); err != nil {
+		fmt.Fprintf(os.Stderr, "build: %v\n", err)
+		os.Exit(1)
+	}
+	fmt.Printf("codegen ok: %s\n", projectDir)
+}
+
+func sdkCmd(args []string) {
+	fs := flag.NewFlagSet("sdk", flag.ExitOnError)
+	out := fs.String("o", "", "output directory (default: firmware/sdk/sprocklets)")
+	fs.Parse(args)
+
+	repoRoot, err := findRepoRoot()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "sdk: %v\n", err)
+		os.Exit(1)
+	}
+	if err := sdk.Generate(sdk.Config{RepoRoot: repoRoot, OutDir: *out}); err != nil {
+		fmt.Fprintf(os.Stderr, "sdk: %v\n", err)
+		os.Exit(1)
+	}
+	dir := *out
+	if dir == "" {
+		dir = filepath.Join(repoRoot, "firmware", "sdk", "sprocklets")
+	}
+	fmt.Printf("wrote SDK headers to %s\n", dir)
+}
+
 func defaultTemplate(kind string) (string, error) {
 	root, err := findRepoRoot()
 	if err != nil {
@@ -120,6 +169,12 @@ func defaultTemplate(kind string) (string, error) {
 	switch kind {
 	case "registers":
 		return filepath.Join(root, "firmware", "lib", "templates", "registers.tmpl"), nil
+	case "init":
+		return filepath.Join(root, "firmware", "lib", "templates", "board_init.tmpl"), nil
+	case "json":
+		return filepath.Join(root, "firmware", "lib", "templates", "json.tmpl"), nil
+	case "sdk":
+		return filepath.Join(root, "firmware", "lib", "templates", "sdk.tmpl"), nil
 	default:
 		return "", fmt.Errorf("unknown generate kind %q", kind)
 	}

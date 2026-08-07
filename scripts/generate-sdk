@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Generate host SDK headers from .sprk definitions
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SPRKC="${SPRKC:-sprkc}"
+
+if ! command -v "$SPRKC" &>/dev/null; then
+  echo "error: sprkc not found (install: go install ./tools/sprkc/...)" >&2
+  exit 1
+fi
+
+"$SPRKC" sdk "$@"

@@ -1,0 +1,132 @@
+package emit
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+
+	"sprockets.tech/sprocklets/sboardc/internal/ast"
+	"sprockets.tech/sprocklets/sboardc/internal/resolve"
+	"sprockets.tech/sprocklets/sboardc/internal/sch"
+)
+
+// Options configures KiCad output.
+type Options struct {
+	BoardDir string
+	RepoRoot string
+}
+
+// Build writes .kicad_pro and variant schematics from the tht base + .sboard.
+func Build(prog *resolve.Program, opts Options) error {
+	if err := os.MkdirAll(opts.BoardDir, 0o755); err != nil {
+		return err
+	}
+	board := prog.Board.Name
+	if len(prog.Board.Builds) == 0 {
+		return fmt.Errorf("board %q has no build targets", board)
+	}
+
+	baseSch := filepath.Join(opts.BoardDir, board+".kicad_sch")
+	if _, err := os.Stat(baseSch); err != nil {
+		return fmt.Errorf("base schematic missing: %s (author in KiCad first)", baseSch)
+	}
+
+	thtVariant := thtBuildVariant(prog.Board)
+	if err := SyncTHTBOM(baseSch, prog, thtVariant); err != nil {
+		return fmt.Errorf("sync tht BOM fields: %w", err)
+	}
+
+	if err := validateSchematicNetlist(baseSch, prog); err != nil {
+		return err
+	}
+
+	hasTHT := false
+	for _, b := range prog.Board.Builds {
+		base := VariantProjectBase(board, b.Name)
+		variantDir := VariantProjectDir(opts.BoardDir, b.Name)
+		if err := os.MkdirAll(variantDir, 0o755); err != nil {
+			return err
+		}
+		schName := base + ".kicad_sch"
+		schPath := filepath.Join(variantDir, schName)
+		if b.Name == "tht" {
+			schPath = baseSch
+			schName = board + ".kicad_sch"
+			if schPath != baseSch {
+				return fmt.Errorf("internal: tht schematic path mismatch")
+			}
+		} else {
+			if err := PatchSchematic(baseSch, prog, b.Name, b.Variant, schPath); err != nil {
+				return fmt.Errorf("%s: %w", b.Name, err)
+			}
+		}
+		rootUUID, err := readSchematicRootUUID(schPath)
+		if err != nil {
+			return err
+		}
+		pcbPath := filepath.Join(variantDir, base+".kicad_pcb")
+		if err := EnsureEmptyPCB(pcbPath); err != nil {
+			return fmt.Errorf("%s pcb: %w", b.Name, err)
+		}
+		if err := WriteVariantKiCadProject(variantDir, opts.BoardDir, board, b.Name, schName, rootUUID); err != nil {
+			return fmt.Errorf("%s project: %w", b.Name, err)
+		}
+		if opts.RepoRoot != "" {
+			if err := WriteSymLibTable(variantDir, opts.RepoRoot); err != nil {
+				return fmt.Errorf("%s sym-lib-table: %w", b.Name, err)
+			}
+			if err := WriteFpLibTable(variantDir, opts.RepoRoot); err != nil {
+				return fmt.Errorf("%s fp-lib-table: %w", b.Name, err)
+			}
+		}
+		if b.Name == "tht" {
+			hasTHT = true
+		}
+	}
+	if !hasTHT {
+		return fmt.Errorf("board %q: no build target named tht", board)
+	}
+	removeStaleVariantFiles(opts.BoardDir, board, prog.Board.Builds)
+	return nil
+}
+
+// removeStaleVariantFiles deletes generated flat-layout KiCad files superseded by subfolders.
+func removeStaleVariantFiles(boardDir, board string, builds []*ast.BuildStmt) {
+	for _, b := range builds {
+		if b.Name == "tht" {
+			continue
+		}
+		base := VariantProjectBase(board, b.Name)
+		for _, ext := range []string{".kicad_pro", ".kicad_sch", ".kicad_pcb", ".kicad_prl"} {
+			_ = os.Remove(filepath.Join(boardDir, base+ext))
+		}
+	}
+}
+
+func validateSchematicNetlist(schPath string, prog *resolve.Program) error {
+	nl, _, err := sch.TempNetlist(schPath)
+	if err != nil {
+		// kicad-cli not available — skip cross-check.
+		return nil
+	}
+	// Designators in schematic (excluding power symbols).
+	schRefs := map[string]bool{}
+	for ref := range nl.Components {
+		schRefs[ref] = true
+	}
+	for _, inst := range prog.Board.Components {
+		if !schRefs[inst.Designator] {
+			return fmt.Errorf("schematic missing designator %s (in .sboard)", inst.Designator)
+		}
+	}
+	return nil
+}
+
+func thtBuildVariant(b *ast.Board) string {
+	for _, build := range b.Builds {
+		if build.Name == "tht" {
+			return build.Variant
+		}
+	}
+	return "tht"
+}

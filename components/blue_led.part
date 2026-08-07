@@ -1,0 +1,36 @@
+component blue_led {
+    kind led
+
+    pin CATHODE 1
+    pin ANODE 2
+
+    variant smt_0805 {
+        package "0805"
+        footprint LED_SMD:LED_0805_2012Metric
+        symbol Device:LED
+        mfg Lite-On
+        mfg_part LTST-C170TBKT
+        mouser 859-LTST-C170TBKT
+        desc "LED BLUE CLEAR 0805 SMD"
+    }
+
+    variant smt_0402 {
+        package "0402"
+        footprint sprocklets:LED_0402_1005Metric
+        symbol Device:LED
+        mfg Lite-On
+        mfg_part LTST-C190TBKT
+        mouser 859-LTST-C190TBKT
+        desc "LED BLUE CLEAR 0402 SMD"
+    }
+
+    variant tht {
+        package 5mm
+        footprint LED_THT:LED_D5.0mm-3
+        symbol Device:LED
+        mfg Lite-On
+        mfg_part LTL-4231
+        mouser 859-LTL-4231
+        desc "LED BLUE 5MM ROUND THT"
+    }
+}

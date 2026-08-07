@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Codegen + build cog firmware: sprkc → PlatformIO
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+BOARD="${1:-}"
+ENV="${PIO_ENV:-attiny85}"
+
+if [[ -z "$BOARD" ]]; then
+  echo "Usage: scripts/build-firmware <board-name> [pio-target]" >&2
+  echo "Example: scripts/build-firmware G-LED-5V" >&2
+  exit 1
+fi
+
+TARGET="${2:-}"
+SPRKC="${SPRKC:-sprkc}"
+PIO="${PIO:-pio}"
+
+find_firmware_project() {
+  local board="$1"
+  local candidate
+  for candidate in \
+    "$ROOT/boards/cogs/$board/firmware" \
+    "$ROOT/boards/controllers/$board/firmware" \
+    "$ROOT/boards/power/$board/firmware" \
+    "$ROOT/boards/structure/$board/firmware"
+  do
+    if [[ -d "$candidate" ]]; then
+      echo "$candidate"
+      return 0
+    fi
+  done
+  return 1
+}
+
+PROJECT="$(find_firmware_project "$BOARD" || true)"
+if [[ -z "$PROJECT" ]]; then
+  echo "error: firmware project not found for board $BOARD" >&2
+  echo "  expected boards/*/$BOARD/firmware/" >&2
+  exit 1
+fi
+
+if ! command -v "$SPRKC" &>/dev/null; then
+  echo "error: sprkc not found (install: go install ./tools/sprkc/...)" >&2
+  exit 1
+fi
+
+echo "==> sprkc build $PROJECT"
+"$SPRKC" build "$PROJECT"
+
+if [[ -n "$TARGET" ]]; then
+  echo "==> pio run -e $ENV --target $TARGET"
+  (cd "$PROJECT" && "$PIO" run -e "$ENV" --target "$TARGET")
+else
+  echo "==> pio run -e $ENV"
+  (cd "$PROJECT" && "$PIO" run -e "$ENV")
+fi
+
+echo "==> done: $PROJECT"

@@ -26,7 +26,7 @@ Authoritative docs: `../sprocklets_spec/`. When designing boards or DSL, **must*
 | **Standard cog** | `1su_wtiny` = 1×1 su |
 | **PCB thickness** | 1.6 mm |
 | **Orientation** | Length = chain direction (In → Out); width ⊥ chain |
-| **Cog connectors** | Female **In** (upstream), male **Out** (downstream) on short edges |
+| **Cog connectors** | Male **In** (upstream), female **Out** (downstream) on short edges |
 
 Controllers/power may use larger integer su (e.g. 2×1 su); cogs use `1su_wtiny` unless spec exception.
 
@@ -36,12 +36,12 @@ Gold (`-G-`) or tin (`-T-`) plating equivalent.
 
 | Use | Female (socket) | Male (pins) | Where |
 |-----|-----------------|-------------|-------|
-| **Chain 6-pin** | `SSW-106-02-G-S-RA` | `TSW-106-16-G-S-RA` | Cog In/Out, C-* Chain Out, S-* |
+| **Chain 6-pin** | `SSW-106-02-G-S-RA` (Out) | `TSW-106-16-G-S-RA` (In) | Cog In/Out, C-* Chain Out, S-* |
 | **Power 8-pin** | `SSW-108-02-G-S-RA` | `TSW-108-16-G-S-RA` | C-* PWR In, P-* Out only |
 
 **Never** put 8-pin power header on cogs or structure boards. 8-pin and 6-pin are not mate-compatible (by design).
 
-### Chain bus — In socket (female)
+### Chain bus — In plug (male)
 
 | Pin | Signal |
 |-----|--------|
@@ -52,7 +52,7 @@ Gold (`-G-`) or tin (`-T-`) plating equivalent.
 | 5 | `+3V3` |
 | 6 | `CPGM` |
 
-### Chain bus — Out plug (male)
+### Chain bus — Out socket (female)
 
 | Pin | Signal |
 |-----|--------|
@@ -91,7 +91,7 @@ Mating: upstream `CPGM_OUT` (Out pin 1) → downstream `CPGM` (In pin 6). In/Out
 | Rail | Use |
 |------|-----|
 | `+5V` | High-side loads (LEDs, strips, relays) |
-| `+3V3` | Cog logic; passed through chain; cog derives local LDO from `+5V` (e.g. AP2115) |
+| `+3V3` | Cog logic; **passed through chain** from controller/power; LDO on **P-*** boards, not on cogs |
 | `GND` | Common return |
 
 | I2C | Value |
@@ -124,7 +124,7 @@ Mating: upstream `CPGM_OUT` (Out pin 1) → downstream `CPGM` (In pin 6). In/Out
 | PB0 | `MOSI` | `SDA` | In pin 3 |
 | PB2 | `SCK` | `SCL` | In pin 4 |
 | PB1 | `MISO` | `CPGM_OUT` out | **Out pin 1** |
-| VCC | — | `+3V3` | In pin 5 (via LDO from `+5V` In pin 1) |
+| VCC | — | `+3V3` | In pin 5 (chain passthrough) |
 | GND | — | `GND` | In pin 2 |
 
 **Application GPIO:** PB3, PB4 only (unless bit-banging with care). Do not load PB0/PB1/PB2/PB5 with circuits that break I2C, CPGM, or ISP.
@@ -133,16 +133,16 @@ Mating: upstream `CPGM_OUT` (Out pin 1) → downstream `CPGM` (In pin 6). In/Out
 
 | Side | Signals |
 |------|---------|
-| In socket | `RESET`, `MOSI`, `SCK`, `+5V`, `GND` |
-| Out plug | `MISO` only (Out pin 1) |
+| In plug | `RESET`, `MOSI`, `SCK`, `+5V`, `GND` |
+| Out socket | `MISO` only (Out pin 1) |
 
 No separate ICSP header on standard cogs.
 
 ### `cog_base` must provide
 
 - ATtiny85 + 8 MHz fuses config
-- `+5V` → LDO → `+3V3` + required decoupling
-- Chain In socket + Out plug with pinouts above
+- Chain In plug + Out socket with pinouts above; `+3V3` **passthrough** (no on-cog LDO)
+- MCU decoupling only if in `lib/cog_base.sboard` (legacy `1su_wtiny` has none)
 - Net classes: I2C/CPGM 0.15 mm; `+3V3` 0.51 mm; `+5V`/`GND` 1.34 mm (widen for high-current drivers)
 
 ## Structure boards (`S-*`)

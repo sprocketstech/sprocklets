@@ -2,6 +2,8 @@ package parser
 
 import (
 	"fmt"
+	"regexp"
+	"strings"
 
 	"sprockets.tech/sprocklets/sboardc/internal/ast"
 	"sprockets.tech/sprocklets/sboardc/internal/lexer"
@@ -104,6 +106,12 @@ func (p *Parser) parseComponent() (*ast.Component, error) {
 			case "power":
 				c.Power = val
 			}
+		case "pin":
+			pin, err := p.parsePin()
+			if err != nil {
+				return nil, err
+			}
+			c.Pins = append(c.Pins, pin)
 		case "variant":
 			v, err := p.parseVariant()
 			if err != nil {
@@ -118,6 +126,21 @@ func (p *Parser) parseComponent() (*ast.Component, error) {
 		return nil, err
 	}
 	return c, nil
+}
+
+func (p *Parser) parsePin() (*ast.Pin, error) {
+	if err := p.expectIdent("pin"); err != nil {
+		return nil, err
+	}
+	name, err := p.readValue()
+	if err != nil {
+		return nil, err
+	}
+	num, err := p.readValue()
+	if err != nil {
+		return nil, err
+	}
+	return &ast.Pin{Name: name, Number: num}, nil
 }
 
 func (p *Parser) parseVariant() (*ast.Variant, error) {
@@ -188,18 +211,24 @@ func (p *Parser) parseBoard() (*ast.Board, error) {
 			}
 			b.Includes = append(b.Includes, p.tok.Literal)
 			p.next()
-		case "use":
-			u, err := p.parseUse()
+		case "nets":
+			nets, err := p.parseNetsBlock()
 			if err != nil {
 				return nil, err
 			}
-			b.Uses = append(b.Uses, u)
+			b.Nets = append(b.Nets, nets...)
+		case "components":
+			insts, err := p.parseComponentsBlock()
+			if err != nil {
+				return nil, err
+			}
+			b.Components = append(b.Components, insts...)
 		case "connect":
-			c, err := p.parseConnect()
+			wires, err := p.parseConnectBlock()
 			if err != nil {
 				return nil, err
 			}
-			b.Connects = append(b.Connects, c)
+			b.Connect = append(b.Connect, wires...)
 		case "firmware":
 			f, err := p.parseFirmware()
 			if err != nil {
@@ -222,66 +251,114 @@ func (p *Parser) parseBoard() (*ast.Board, error) {
 	return b, nil
 }
 
-func (p *Parser) parseUse() (*ast.UseStmt, error) {
-	if err := p.expectIdent("use"); err != nil {
+func (p *Parser) parseNetsBlock() ([]*ast.NetDecl, error) {
+	if err := p.expectIdent("nets"); err != nil {
 		return nil, err
 	}
-	if p.tok.Type != token.IDENT {
-		return nil, p.errorf("expected part name in use statement")
-	}
-	u := &ast.UseStmt{Pos: posOf(p.tok), Part: p.tok.Literal}
-	p.next()
-	if err := p.expectIdent("from"); err != nil {
-		return nil, err
-	}
-	from, err := p.readNet()
-	if err != nil {
-		return nil, err
-	}
-	if err := p.expectIdent("to"); err != nil {
-		return nil, err
-	}
-	to, err := p.readNet()
-	if err != nil {
-		return nil, err
-	}
-	u.FromNet = from
-	u.ToNet = to
-	return u, nil
-}
-
-func (p *Parser) parseConnect() (*ast.ConnectStmt, error) {
-	if err := p.expectIdent("connect"); err != nil {
-		return nil, err
-	}
-	if p.tok.Type != token.IDENT {
-		return nil, p.errorf("expected part name in connect statement")
-	}
-	c := &ast.ConnectStmt{
-		Pos:  posOf(p.tok),
-		Part: p.tok.Literal,
-		Pins: map[string]string{},
-	}
-	p.next()
 	if err := p.expect(token.LBRACE, "{"); err != nil {
 		return nil, err
 	}
+	var out []*ast.NetDecl
 	for p.tok.Type != token.RBRACE && p.tok.Type != token.EOF {
-		if p.tok.Type != token.IDENT {
-			return nil, p.errorf("expected pin name")
-		}
-		pin := p.tok.Literal
-		p.next()
-		net, err := p.readNet()
+		pos := posOf(p.tok)
+		name, err := p.readNetName()
 		if err != nil {
 			return nil, err
 		}
-		c.Pins[pin] = net
+		nd := &ast.NetDecl{Pos: pos, Name: name}
+		if p.tok.Type == token.IDENT || p.tok.Type == token.NUMBER {
+			if isAmpacity(p.tok.Literal) {
+				nd.Ampacity = p.tok.Literal
+				p.next()
+			}
+		}
+		out = append(out, nd)
 	}
 	if err := p.expect(token.RBRACE, "}"); err != nil {
 		return nil, err
 	}
-	return c, nil
+	return out, nil
+}
+
+func (p *Parser) parseComponentsBlock() ([]*ast.Instance, error) {
+	if err := p.expectIdent("components"); err != nil {
+		return nil, err
+	}
+	if err := p.expect(token.LBRACE, "{"); err != nil {
+		return nil, err
+	}
+	var out []*ast.Instance
+	for p.tok.Type != token.RBRACE && p.tok.Type != token.EOF {
+		if p.tok.Type != token.IDENT {
+			return nil, p.errorf("expected designator")
+		}
+		inst := &ast.Instance{Pos: posOf(p.tok), Designator: p.tok.Literal}
+		p.next()
+		if err := p.expect(token.COLON, ":"); err != nil {
+			return nil, err
+		}
+		if p.tok.Type != token.IDENT {
+			return nil, p.errorf("expected part type name")
+		}
+		inst.PartType = p.tok.Literal
+		p.next()
+		out = append(out, inst)
+	}
+	if err := p.expect(token.RBRACE, "}"); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (p *Parser) parseConnectBlock() ([]*ast.Wire, error) {
+	if err := p.expectIdent("connect"); err != nil {
+		return nil, err
+	}
+	if err := p.expect(token.LBRACE, "{"); err != nil {
+		return nil, err
+	}
+	var out []*ast.Wire
+	for p.tok.Type != token.RBRACE && p.tok.Type != token.EOF {
+		pos := posOf(p.tok)
+		from, err := p.parseEndpoint()
+		if err != nil {
+			return nil, err
+		}
+		if err := p.expect(token.ARROW, "->"); err != nil {
+			return nil, err
+		}
+		to, err := p.parseEndpoint()
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, &ast.Wire{Pos: pos, From: from, To: to})
+	}
+	if err := p.expect(token.RBRACE, "}"); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (p *Parser) parseEndpoint() (ast.Endpoint, error) {
+	pos := posOf(p.tok)
+	if p.tok.Type == token.IDENT && p.tok.Literal == "net" {
+		p.next()
+		name, err := p.readNetName()
+		if err != nil {
+			return ast.Endpoint{}, err
+		}
+		return ast.Endpoint{Pos: pos, Net: name}, nil
+	}
+	if p.tok.Type != token.IDENT {
+		return ast.Endpoint{}, p.errorf("expected net or component.pin")
+	}
+	lit := p.tok.Literal
+	p.next()
+	ref, pin, ok := strings.Cut(lit, ".")
+	if !ok || pin == "" {
+		return ast.Endpoint{}, p.errorf("expected component.pin or net NAME, got %q", lit)
+	}
+	return ast.Endpoint{Pos: pos, Designator: ref, Pin: pin}, nil
 }
 
 func (p *Parser) parseFirmware() (*ast.FirmwareStmt, error) {
@@ -340,10 +417,9 @@ func (p *Parser) readValue() (string, error) {
 	}
 }
 
-func (p *Parser) readNet() (string, error) {
+func (p *Parser) readNetName() (string, error) {
 	switch p.tok.Type {
 	case token.IDENT, token.NUMBER:
-		// nets like +5V, +3V3, GND, MCU_PB3
 		v := p.tok.Literal
 		p.next()
 		return v, nil
@@ -358,4 +434,10 @@ func (p *Parser) errorf(format string, args ...any) error {
 
 func posOf(tok token.Token) ast.Pos {
 	return ast.Pos{Line: tok.Line, Column: tok.Column}
+}
+
+var ampacityRe = regexp.MustCompile(`(?i)^\d+(\.\d+)?(m)?a$`)
+
+func isAmpacity(lit string) bool {
+	return ampacityRe.MatchString(strings.TrimSpace(lit))
 }

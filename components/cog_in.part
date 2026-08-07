@@ -1,0 +1,19 @@
+component cog_in {
+    kind connector
+
+    pin +5V 1
+    pin GND 2
+    pin SDA 3
+    pin SCL 4
+    pin +3V3 5
+    pin CPGM 6
+
+    variant default {
+        footprint sprocklets:SAMTEC_SSW-106-02-G-S-RA
+        symbol sprocklets:SSW-106-02-G-S-RA
+        mfg Samtec
+        mfg_part SSW-106-02-G-S-RA
+        mouser 200-SSW-106-02-G-S-RA
+        desc "CONN SOCKET SMD 6POS 2.54MM"
+    }
+}

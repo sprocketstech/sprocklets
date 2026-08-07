@@ -1,0 +1,38 @@
+component 1kresistor {
+    kind resistor
+    value 1k
+    tol 1%
+
+    pin 1 A
+    pin 2 B
+
+    variant smt_0805 {
+        package "0805"
+        footprint Resistor_SMD:R_0805_2012Metric
+        symbol Device:R
+        mfg Vishay
+        mfg_part CRCW08051K00FKEAC
+        mouser 71-CRCW08051K00FKEAC
+        desc "RES 1K OHM 1/8W 1% 0805"
+    }
+
+    variant smt_0402 {
+        package "0402"
+        footprint Resistor_SMD:R_0402_1005Metric
+        symbol Device:R
+        mfg Vishay
+        mfg_part CRCW04021K00FKED
+        mouser 71-CRCW0402-1K-E3
+        desc "RES 1K OHM 1% 0402"
+    }
+
+    variant tht {
+        package axial
+        footprint Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal
+        symbol Device:R
+        mfg Yageo
+        mfg_part CFR-25JB-52-1K
+        mouser 603-CFR-25JB-52-1K
+        desc "RES 1K OHM 5% AXIAL"
+    }
+}

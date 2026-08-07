@@ -3,6 +3,9 @@ component 10kresistor {
     value 10k
     tol 1%
 
+    pin 1 A
+    pin 2 B
+
     variant smt_0805 {
         package "0805"
         footprint Resistor_SMD:R_0805_2012Metric
@@ -14,7 +17,7 @@ component 10kresistor {
 
     variant tht {
         package axial
-        footprint Resistor_THT:R_Axial_DIN0207
+        footprint Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal
         mfg Yageo
         mfg_part CFR-25JB-52-10K
         mouser 603-CFR-25JB-52-10K

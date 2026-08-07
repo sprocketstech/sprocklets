@@ -1,49 +1,58 @@
 # sboardc
 
-Go compiler for Sprocklet hardware DSL (`.part`, `.sboard`).
-
-Pipeline (same approach as sprkc):
+Go compiler: KiCad tht schematic + `.sboard` DSL → validated `.sboard` + per-variant `.kicad_sch`.
 
 ```
-lex → parse → AST → resolve → emit (.ato + ato.yaml → obj/)
-```
-
-## Install
-
-From the sprocklets repo root (requires `go.work` in the repo):
-
-```bash
-go install ./tools/sboardc/...
+<board>.kicad_sch (tht, hand-authored in KiCad)
+        │
+        └─► sboardc build <board>.sboard
+                 ├─► update <board>.sboard from schematic netlist
+                 ├─► sync BOM fields (MFG, MFG_PART, …) on tht schematic
+                 ├─► validate .sboard
+                 └─► emit <board>-smt_0805.kicad_sch, <board>-smt_0402.kicad_sch
 ```
 
 ## Commands
 
 ```bash
-sboardc version
+go install ./cmd/sboardc
+
 sboardc validate ./components ./lib
-sboardc compile boards/cogs/G-EXAMPLE/G-EXAMPLE.sboard -o obj/G-EXAMPLE
+sboardc build boards/cogs/G-LED-5V/G-LED-5V.sboard
+./scripts/build G-LED-5V
 ```
 
-## Layout
+## Workflow
 
-```
-cmd/sboardc/          CLI
-internal/
-  token/              Token kinds
-  lexer/              Scanner
-  parser/             Recursive-descent parser → AST
-  ast/                AST node types
-  resolve/            Catalog load, includes, validation
-  emit/               atopile IR (.ato, ato.yaml)
-  compile/            Orchestration
-```
+1. **Author** `boards/cogs/<G-*>/<G-*>.kicad_sch` in KiCad (tht base). Layout the PCB from this schematic.
+2. **Build** — `sboardc build`:
+   - Reads the schematic netlist and writes/updates `<G-*>.sboard` (delta only: skips `J1`/`J2`/`U1` from `cog_base`). Preserves `form`, `firmware`, and `build` blocks already in the `.sboard`.
+   - Patches **BOM fields only** on the tht schematic (`MFG`, `MFG_PART`, `MOUSER_PN`, `DESC`, `PKG`) from `.part` catalogs — footprints, symbols, values, and wiring are not changed.
+   - Validates the `.sboard` and generates SMT variant schematics (footprints + full BOM per variant).
 
-## Tests
+## G-LED-5V
 
-```bash
-cd tools/sboardc && go test ./...
-```
+- `include cog_base` — chain connectors + ATtiny85
+- Delta: 4-pos terminal, `2222a` (Q1), R1/R2 — legacy D-LED-5V circuit
+- Outputs per variant (KiCad requires matching basenames in each project folder):
+  - **tht:** `G-LED-5V/G-LED-5V.{kicad_pro,kicad_sch,kicad_pcb}` (hand-maintained sch/pcb)
+  - **smt_0805:** `G-LED-5V/smt_0805/G-LED-5V-smt_0805.{kicad_pro,kicad_sch,kicad_pcb}`
+  - **smt_0402:** `G-LED-5V/smt_0402/G-LED-5V-smt_0402.{kicad_pro,kicad_sch,kicad_pcb}`
+- Open the variant `.kicad_pro` in KiCad, then **Tools → Update PCB from Schematic**
+- PCB layout is hand-edited in KiCad (not generated)
 
-## Status
+## Semantic checks (`ResolveBoard`)
 
-v0.1 bootstrap: parse, validate, stub atopile emit. Real atopile module wiring and `cog_base` expansion are next.
+During `build`, the resolver validates:
+
+- **undeclared net** — `net X` must appear in `nets { }` (merged includes)
+- **unknown designator** — `REF.PIN` must match a `components { REF : ... }` entry
+- **unknown pin** — pin must exist on the referenced `.part`
+- **unknown part type** — `components` entry must resolve in the catalog
+- **include not found** — `include` name must exist in `lib/`
+- **duplicate designator** — same ref twice across merged fragments
+- **build variant** — each used part must define the build's `variant` (or `default`)
+- **invalid ampacity** — net ampacity must look like `2A` or `500mA`
+- **board policy** — top-level boards need `build { }`; cogs need `cog_base` + `firmware`
+- **firmware sprk** — path is relative to the `.sboard` file (e.g. `firmware/G-LED-5V.sprk` in `boards/cogs/G-LED-5V/`)
+- **warnings** (stderr) — unused declared nets; duplicate net names across merged includes; unmapped schematic parts (e.g. logo)

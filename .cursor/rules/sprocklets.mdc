@@ -20,10 +20,12 @@ Do not create new `D-*` boards. Legacy names in old repos are not templates for 
 
 ## Source vs generated
 
-- **Edit:** `components/*.part`, `boards/**/*.sboard`, `lib/*.sboard`, `firmware/`
-- **Never edit:** `obj/` (`.ato`, KiCad, gerbers, BOM, 3D exports)
+- **Edit:** `components/*.part`, `components/symbols/`, `components/footprints/`, `boards/**/*.sboard`, `lib/*.sboard`
+- **Never edit:** generated KiCad under board folders (`.kicad_sch`, `.kicad_pro`; `.kicad_pcb` hand-edited)
 
-Pipeline: `sboardc compile` → `ato build` → optional panelize/STEP for case builder.
+Pipeline: `sboardc build` → KiCad `.kicad_pro` + per-variant `.kicad_sch`; PCB layout hand-edited in KiCad.
+
+**AI:** Reverse-engineer boards from legacy KiCad / firmware, not from generated KiCad output. State when inferring vs when sourced from files.
 
 ## Minimal BOM (required)
 
@@ -31,30 +33,29 @@ Pipeline: `sboardc compile` → `ato build` → optional panelize/STEP for case 
 - `include cog_base` on every standard cog — no duplicate ATtiny, LDO, chain connectors, or MCU decoupling.
 - One primary function per `G-*` board.
 - Every passive must have a clear purpose; no speculative parts.
-- Named parts (`800kresistor`) over duplicate generics.
-- Default builds: `smt` + `tht` only.
+- Named parts (`10kresistor`) over duplicate generics.
+- Default builds: `tht`, `smt_0805`, `smt_0402`.
 
 ## Toolchain
 
 | Tool | Role |
 |------|------|
-| **sboardc** (Go) | `.part`/`.sboard` → AST → `.ato` in `obj/` |
-| **atopile** | KiCad, ERC/DRC, BOM, 3D |
+| **sboardc** (Go) | `.part`/`.sboard` → KiCad `.kicad_sch` / `.kicad_pro` |
 | **sprkc** | `.sprk` → firmware + JSON |
 
-`.sboard` must declare: `firmware sprk "firmware/<G-*>/<G-*>.sprk"`.
+`.sboard` must declare: `firmware sprk "firmware/<G-*>.sprk"` (relative to the board folder).
 
 ## New cog workflow
 
 1. Confirm spec: chain pinouts, ATtiny fixed pins, `1su_wtiny`.
 2. Reuse or add `.part` files only for parts not in `components/`.
 3. `boards/cogs/<G-*>/<G-*>.sboard` — `include cog_base` + delta only.
-4. `.sprk` + PlatformIO under `firmware/<G-*>/`.
-5. `sboardc validate` before compile.
+4. `.sprk` + PlatformIO under `boards/cogs/<G-*>/firmware/`.
+5. `sboardc validate` then `sboardc build`.
 
 ## Do not
 
-- Commit `obj/` or hand-edit generated `.ato`
+- Commit generated KiCad schematics/projects (they are gitignored; regenerate with `sboardc build`)
 - Use YAML for hardware source (DSL only)
 - Bulk-port legacy boards
 - Add parts without full BOM fields per variant

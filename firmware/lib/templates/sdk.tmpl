@@ -1,0 +1,47 @@
+
+#pragma once
+
+#include <stdint.h>
+ 
+{{range .Entities -}}
+{{if EntityHasStereotype . "sprocklet" -}}
+#define {{.Name}}_DEVICE_ID {{EntityOption . "device_id" | AsHex 0}}
+#define {{.Name}}_DEVICE_VERSION {{EntityOption . "device_version" | AsHex 4}}
+
+
+/**********************************************
+ * Registers
+ */
+/* The device ID -- should always be {{ EntityOption . "device_id" | AsHex 0 }} */
+#define {{ .Name }}_DEVICE_ID_REGISTER 0
+/* The device version -- should always be {{ EntityOption . "device_version" | AsHex 4 }}  */
+#define {{ .Name }}_DEVICE_VERSION_REGISTER 2
+/* The device's address */
+#define {{ .Name }}_DEVICE_ADDRESS_REGISTER 4 
+{{- $entityName := .Name }}
+{{- $register := 5 }}
+{{- range .Properties }}
+/* {{ AttrOption . "description" }} ({{ RegisterTypeComment . }}) */
+#define {{ $entityName }}_{{ ScreamingSnake .Name }}_REGISTER {{ $register }} 
+{{- $register = add $register (PropertyByteSize .) }}
+{{- end }}
+    
+
+{{end -}}
+{{end -}}
+
+{{- if .LocalEnums }}
+/**********************************************
+* Enumerations
+*/
+{{- range .LocalEnums }}
+enum {{ .Name }}
+{
+    {{- $vlen := len .Values -}}
+    {{- $vlen = add $vlen -1 -}}
+    {{- range $index, $element := .Values }}
+    {{ $element.Name }} = {{ $element.Value }}{{if ne $index $vlen }}, {{ end }}
+    {{- end }}
+};    
+{{ end -}}
+{{ end }}

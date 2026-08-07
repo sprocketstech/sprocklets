@@ -6,75 +6,145 @@ alwaysApply: false
 
 # sboard / part DSL
 
-AST-first DSL → **sboardc** (Go). Not YAML. Hardware must match **sprocklets-spec** rule (connector pinouts, ATtiny mux, `1su_wtiny`).
+AST-first DSL → **sboardc** (Go). Not YAML. Electrical rules: **sprocklets-spec** (connectors, ATtiny mux, `1su_wtiny`).
+
+## Sourcing discipline (AI)
+
+When reverse-engineering or proposing connectivity:
+
+1. **Read primary sources** — legacy KiCad (`.kicad_sch`, `.kicad_pcb`), `templates/1su_wtiny/`, firmware pin defs (`board.cpp`, `.sprk`), and `sprocklets_spec/`.
+2. **Do not treat as authoritative:** stale generated KiCad under board folders if it disagrees with the `.sboard` source.
+3. **State provenance** — say “from `D-LED-5V.kicad_sch`” vs “inferred” vs “spec says”.
+4. **Flag conflicts** — e.g. `sprocklets_spec` mentions cog LDO; legacy cogs and current DSL use **`+3V3` chain passthrough** (LDO on **power** boards). Follow implementation repo direction unless user updates spec.
 
 ## File kinds
 
 | Extension | Purpose |
 |-----------|---------|
-| `*.part` | Catalog: `800kresistor`, `samtec_ssw_106`, `attiny85` |
-| `*.sboard` | Board or fragment: `cog_base`, `G-LED-5V` |
+| `*.part` | Catalog: `blue_led`, `cog_in`, `attiny85`, `terminal_4` |
+| `lib/*.sboard` | **Base fragments** (included, not top-level boards) |
+| `boards/**/*.sboard` | Top-level boards (`G-*`, `C-*`, `P-*`, `S-*`) |
 
-## Standard net names (exact spelling)
+## Base fragments (`lib/` only)
 
-Bus: `+5V`, `+3V3`, `GND`, `SDA`, `SCL`, `CPGM`, `CPGM_OUT`
+| Fragment | Use |
+|----------|-----|
+| `cog_base` | Chain In/Out + ATtiny85. **No LDO.** Internal chain wiring is pin-to-pin; exports `MCU_PB3` / `MCU_PB4` nets only. |
+| `cog_chain_base` | Chain In/Out, pin-to-pin passthrough. **No MCU, no declared nets.** |
+| `power_base` | **8-pin Out plug only** — exports `+5V`, `GND`, `+3V3` (board adds USB-C, FTDI, LDO, fuse) |
+| `controller_base` | **8-pin PWR In + 6-pin Chain Out** — bus passthrough between them (board adds ESP, Pi, pull-ups) |
+| `structure_passthrough` | 6-pin In + Out, pin-to-pin only |
+| `structure_terminator` | 6-pin Out socket only |
 
-Application nets on cogs: prefer `MCU_PB3`, `MCU_PB4` for free ATtiny pins. **Never** reassign PB0/PB1/PB2/PB5 — they are SDA, CPGM_OUT, SCL, CPGM.
+Top-level **boards** (`G-LED-5V`, `P-USB-CP`, `C-ESP-12`, …) `include` a base and add delta components/connects only.
 
-## Component (`.part`)
+## Grammar
+
+### Instance syntax
 
 ```
-component 800kresistor {
-    kind resistor
-    value 800k
-    variant smt_0805 {
-        package "0805"
-        footprint Resistor_SMD:R_0805_2012Metric
-        mfg Yageo
-        mfg_part RC0805FR-07800KL
-        mouser 603-RC0805FR-07800KL
-        desc "RES 800K OHM 1% 0805"
-    }
+D1 : blue_led
+R1 : 1kresistor
+```
+
+Ref **is** the KiCad designator (`D1`, `R1`, `U1`, `J1`).
+
+### Nets
+
+All nets used as `net NAME` must be declared. Default ampacity **500mA** if omitted.
+
+```
+nets {
+    +5V 2A
+    GND 2A
+    +3V3
+    SDA
+    LED1
 }
 ```
 
-## Board (`.sboard`)
+Pin-to-pin connects (`A.1 -> B.2`) do not require a named net for that junction.
+
+### Connect
+
+```
+connect {
+    D1.ANODE -> net +5V
+    D1.CATHODE -> R1.1
+    R1.2 -> U1.PB4
+    J1.SDA -> J2.SDA
+}
+```
+
+Logical pin names come from the **`.part` file** (maps to KiCad pad numbers per variant; SMT/THT differ in footprint only).
+
+### Board skeleton
 
 ```
 board G-LED-5V {
     form 1su_wtiny
     include cog_base
 
-    use 800kresistor from LED_ANODE to +5V
-    use green_led from LED_CATHODE to GND
+    nets { ... }
 
-    firmware sprk "firmware/G-LED-5V/G-LED-5V.sprk"
-    build smt { variant smt_0805 }
+    components {
+        J3 : terminal_4
+        R1 : 1kresistor
+        R2 : 220resistor
+    }
+
+    connect { ... }
+
+    firmware sprk "firmware/G-LED-5V.sprk"
     build tht { variant tht }
+    build smt_0805 { variant smt_0805 }
 }
 ```
 
-## `cog_base` fragment (do not duplicate in boards)
+## Standard bus net names
 
-Must define: ATtiny85-20SU; In `SSW-106` / Out `TSW-106` with spec pinouts; `+5V` in, AP2115 (or spec LDO) → `+3V3`; MCU decoupling; branding footprint placeholder.
+`+5V`, `+3V3`, `GND`, `SDA`, `SCL`, `CPGM`, `CPGM_OUT`
 
-Board files add **only** load/application circuitry on PB3/PB4 and/or `+5V` power path.
+Application GPIO: `MCU_PB3`, `MCU_PB4` (exported from `cog_base` as aliases of `U1.PB3` / `U1.PB4`). Never load PB0/PB1/PB2/PB5 with application circuits.
 
-## Structure board (`.sboard`)
+## Component (`.part`)
 
 ```
-board S-CRN-01 {
-    form ...
-    // 6-pin In/Out passthrough — all six nets routed, no MCU
+component 1kresistor {
+    kind resistor
+    value 1k
+
+    pin 1 A
+    pin 2 B
+
+    variant smt_0805 {
+        footprint Resistor_SMD:R_0805_2012Metric
+        mfg Vishay
+        mfg_part CRCW08051K00FKEAC
+        mouser 71-CRCW08051K00FKEAC
+        desc "RES 1K OHM 1% 0805"
+    }
 }
 ```
 
-## Validation before finishing
+## `cog_base` (no LDO)
 
-- All `use`/`connect` refs resolve to `.part` or `include`
+From legacy `templates/1su_wtiny/`: J1 chain In, J2 chain Out, U1 ATtiny85, `+3V3` **passthrough** (not generated on cog).
+
+**Nets:** declare only **`MCU_PB3`** and **`MCU_PB4`** as the board-facing interface. Chain passthrough and MCU-to-bus ties use **pin-to-pin** (`J1.SDA -> J2.SDA`, `U1.PB0 -> J1.SDA`, …) — no `+5V`/`GND`/… net declarations in the fragment unless a board delta needs `net +5V` (then the **board** declares it and ties e.g. `J3.LED+ -> J1.+5V` or `-> net +5V`).
+
+Board delta: loads on `MCU_PB3`/`MCU_PB4` and/or `+5V` via `J1.+5V` or a board-local `+5V` net.
+
+**G-LED-5V:** legacy `D-LED-5V` — terminal + Q1 + R1/R2; PB4 drives LED, PB3 reads external switch.
+
+## Build output
+
+`sboardc build` → one `G-*.kicad_pro` (tht default) + `G-*.kicad_sch` (tht) and `G-*-<variant>.kicad_sch` for other `build` lines. **No PCB generation** (hand layout in KiCad).
+
+## Validation
+
+- Refs unique after `include` merge
+- Every `net X` in connect is declared in `nets`
 - No 8-pin power connector on `G-*` or `S-*`
-- `form` matches mechanical spec
-- `firmware sprk` path exists for `G-*`
-- No redundant passives already in `cog_base`
-
-Output only to `obj/<BOARD>/` via sboardc — never commit `.ato` under `boards/` or `components/`.
+- `G-*` has `form`, `include cog_base`, `firmware sprk`
+- Pins resolve against `.part` pin tables

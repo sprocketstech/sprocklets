@@ -1,0 +1,33 @@
+board G-LED-5V {
+    form 1su_wtiny
+    include cog_base
+
+    nets {
+        LED1
+        LED1_5
+        SW1
+    }
+
+    components {
+        J3 : terminal_4
+        Q1 : 2222a
+        R1 : 1kresistor
+        R2 : 220resistor
+    }
+
+    connect {
+        J3.LED+ -> net GND
+        J3.LED- -> net SW1
+        J3.SW1 -> net +5V
+        J3.SW2 -> net LED1_5
+        Q1.EMITTER -> net GND
+        R1.2 -> net LED1
+        R2.1 -> net LED1_5
+    }
+
+    firmware sprk "firmware/G-LED-5V.sprk"
+
+    build tht { variant tht }
+    build smt_0805 { variant smt_0805 }
+    build smt_0402 { variant smt_0402 }
+}

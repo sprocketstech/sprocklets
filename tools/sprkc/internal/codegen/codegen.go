@@ -53,8 +53,20 @@ func funcMap(prog *ast.Program) template.FuncMap {
 		"EntityOption": func(ent ast.Entity, name string) any {
 			return ent.Options[name]
 		},
-		"AttrOption": func(prop ast.Property, name string) any {
-			return prop.Options[name]
+		"AttrOption": func(prop ast.Property, name string, defaults ...string) any {
+			if v, ok := prop.Options[name]; ok {
+				return v
+			}
+			if len(defaults) > 0 {
+				if defaults[0] == "false" {
+					return false
+				}
+				if defaults[0] == "true" {
+					return true
+				}
+				return defaults[0]
+			}
+			return ""
 		},
 		"HasAttrOption": func(prop ast.Property, name string) bool {
 			_, ok := prop.Options[name]
@@ -100,8 +112,14 @@ func funcMap(prog *ast.Program) template.FuncMap {
 			}
 			return nil
 		},
-		"EnumValueOption": func(_ any, name string, fallback string) string {
+		"EnumValueOption": func(val ast.EnumValue, optName string, fallback string) string {
+			if v, ok := val.Options[optName]; ok {
+				return fmt.Sprint(v)
+			}
 			return fallback
+		},
+		"RegisterTypeComment": func(prop ast.Property) string {
+			return registerTypeComment(prop, prog.Enums)
 		},
 	}
 }
@@ -171,4 +189,22 @@ func parseHex(s string) (int64, error) {
 		_, err = fmt.Sscanf(s, "%X", &n)
 	}
 	return n, err
+}
+
+func registerTypeComment(prop ast.Property, enums []ast.Enum) string {
+	switch prop.TypeName {
+	case "boolean":
+		return "boolean"
+	case "uint8":
+		return "uint8"
+	case "uint16":
+		return "uint16"
+	case "uint32":
+		return "uint32"
+	default:
+		if isEnumType(prop.TypeName, enums) {
+			return prop.TypeName
+		}
+		return prop.TypeName
+	}
 }

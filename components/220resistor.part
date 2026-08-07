@@ -1,0 +1,38 @@
+component 220resistor {
+    kind resistor
+    value 220
+    tol 5%
+
+    pin 1 A
+    pin 2 B
+
+    variant smt_0805 {
+        package "0805"
+        footprint Resistor_SMD:R_0805_2012Metric
+        symbol Device:R
+        mfg Vishay
+        mfg_part CRCW0805220RFKEA
+        mouser 71-CRCW0805-220-E3
+        desc "RES 220 OHM 1% 0805"
+    }
+
+    variant smt_0402 {
+        package "0402"
+        footprint Resistor_SMD:R_0402_1005Metric
+        symbol Device:R
+        mfg Vishay
+        mfg_part CRCW0402220RFKED
+        mouser 71-CRCW0402-220-E3
+        desc "RES 220 OHM 1% 0402"
+    }
+
+    variant tht {
+        package axial
+        footprint Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal
+        symbol Device:R
+        mfg Yageo
+        mfg_part CFR-25JB-52-220R
+        mouser 603-CFR-25JB-52-220R
+        desc "RES 220 OHM 5% AXIAL"
+    }
+}

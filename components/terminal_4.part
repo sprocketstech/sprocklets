@@ -1,0 +1,17 @@
+component terminal_4 {
+    kind connector
+
+    pin LED+ 1
+    pin LED- 2
+    pin SW1 3
+    pin SW2 4
+
+    variant default {
+        footprint sprocklets:1776275-4
+        symbol Connector_Generic:Conn_01x04
+        mfg Phoenix
+        mfg_part 1776275-4
+        mouser 571-1776275-4
+        desc "TERM BLOCK 4POS 3.5MM"
+    }
+}

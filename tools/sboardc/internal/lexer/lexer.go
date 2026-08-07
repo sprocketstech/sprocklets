@@ -34,12 +34,20 @@ func (l *Lexer) Next() token.Token {
 		return l.advanceSingle(token.LBRACE)
 	case '}':
 		return l.advanceSingle(token.RBRACE)
+	case ':':
+		return l.advanceSingle(token.COLON)
 	case '"':
 		return l.readString()
-	default:
-		if ch == '+' || ch == '-' {
-			return l.readSignedNet()
+	case '-':
+		if l.pos+1 < len(l.input) && l.input[l.pos+1] == '>' {
+			startLine, startCol := l.line, l.col
+			l.advance(2)
+			return token.Token{Type: token.ARROW, Literal: "->", Line: startLine, Column: startCol}
 		}
+		return l.readSignedNet()
+	case '+':
+		return l.readSignedNet()
+	default:
 		if isIdentStart(ch) {
 			return l.readIdent()
 		}
@@ -149,15 +157,30 @@ func (l *Lexer) readNumber() token.Token {
 			l.advance(1)
 			continue
 		}
+		if ch == '-' && l.pos > start {
+			l.advance(1)
+			continue
+		}
 		// suffixes like 800k, 1uF, 10M
 		if isIdentStart(ch) {
 			for l.pos < len(l.input) && isIdentContinue(l.peek()) {
 				l.advance(1)
 			}
 		}
+		if l.peek() == '%' {
+			l.advance(1)
+		}
 		break
 	}
-	return token.Token{Type: token.NUMBER, Literal: l.input[start:l.pos], Line: startLine, Column: startCol}
+	lit := l.input[start:l.pos]
+	typ := token.NUMBER
+	for _, ch := range lit {
+		if unicode.IsLetter(ch) {
+			typ = token.IDENT
+			break
+		}
+	}
+	return token.Token{Type: typ, Literal: lit, Line: startLine, Column: startCol}
 }
 
 func (l *Lexer) peek() byte {
@@ -202,5 +225,6 @@ func isIdentStart(ch byte) bool {
 }
 
 func isIdentContinue(ch byte) bool {
-	return ch == '_' || unicode.IsLetter(rune(ch)) || unicode.IsDigit(rune(ch))
+	return ch == '_' || ch == ':' || ch == '-' || ch == '.' || ch == '+' ||
+		unicode.IsLetter(rune(ch)) || unicode.IsDigit(rune(ch))
 }

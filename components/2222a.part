@@ -1,0 +1,34 @@
+component 2222a {
+    kind transistor
+
+    pin BASE 1
+    pin EMITTER 2
+    pin COLLECTOR 3
+
+    variant smt_0805 {
+        footprint sprocklets:SOT-23_EBC
+        symbol Device:Q_NPN
+        mfg MCC
+        mfg_part MMBT2222A-TP
+        mouser 833-MMBT2222A-TP
+        desc "NPN 2222A SOT-23"
+    }
+
+    variant smt_0402 {
+        footprint sprocklets:SOT-23_EBC
+        symbol Device:Q_NPN
+        mfg MCC
+        mfg_part MMBT2222A-TP
+        mouser 833-MMBT2222A-TP
+        desc "NPN 2222A SOT-23"
+    }
+
+    variant tht {
+        footprint sprocklets:TO-92_Inline_EBC
+        symbol Device:Q_NPN
+        mfg Fairchild
+        mfg_part PN2222A
+        mouser 512-PN2222A
+        desc "NPN 2222A TO-92"
+    }
+}

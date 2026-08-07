@@ -1,20 +1,23 @@
 package compile
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"sprockets.tech/sprocklets/sboardc/internal/emit"
+	"sprockets.tech/sprocklets/sboardc/internal/extract"
 	"sprockets.tech/sprocklets/sboardc/internal/resolve"
 )
 
 // Config holds compiler paths relative to the sprocklets repo root.
 type Config struct {
 	RepoRoot string
-	OutDir   string
+	BoardDir string // KiCad output; defaults to board source dir
 }
 
-// Board compiles a single .sboard file to obj/.
+// Board compiles a single .sboard file to KiCad schematics in the board folder.
 func Board(boardPath string, cfg Config) error {
 	roots := []string{
 		filepath.Join(cfg.RepoRoot, "components"),
@@ -27,11 +30,28 @@ func Board(boardPath string, cfg Config) error {
 	if err := resolve.ValidateCatalog(cat); err != nil {
 		return err
 	}
+
+	outDir := cfg.BoardDir
+	if outDir == "" {
+		outDir = emit.BoardSourceDir(boardPath)
+	}
+	boardName := strings.TrimSuffix(filepath.Base(boardPath), ".sboard")
+	baseSch := filepath.Join(outDir, boardName+".kicad_sch")
+	if _, err := os.Stat(baseSch); err != nil {
+		return fmt.Errorf("base schematic missing: %s (author in KiCad first)", baseSch)
+	}
+	if err := extract.UpdateSboard(boardPath, baseSch, cfg.RepoRoot); err != nil {
+		return fmt.Errorf("update .sboard from schematic: %w", err)
+	}
+
 	prog, err := resolve.ResolveBoard(boardPath, cat)
 	if err != nil {
 		return err
 	}
-	return emit.Program(prog, emit.Options{OutDir: cfg.OutDir})
+	for _, w := range prog.Warnings {
+		fmt.Fprintf(os.Stderr, "warning: %s\n", w)
+	}
+	return emit.Build(prog, emit.Options{BoardDir: outDir, RepoRoot: cfg.RepoRoot})
 }
 
 // ValidateRoots parses and validates .part files and .sboard files under roots.
@@ -59,11 +79,16 @@ func walkBoards(root string, cat *resolve.Catalog) error {
 		if info.IsDir() || filepath.Ext(path) != ".sboard" {
 			return nil
 		}
+		if filepath.Base(filepath.Dir(path)) == "lib" {
+			return nil
+		}
 		prog, err := resolve.ResolveBoard(path, cat)
 		if err != nil {
 			return err
 		}
-		_ = prog
+		for _, w := range prog.Warnings {
+			fmt.Fprintf(os.Stderr, "warning: %s\n", w)
+		}
 		return nil
 	})
 }

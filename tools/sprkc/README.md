@@ -24,8 +24,8 @@ sprkc version
 sprkc generate registers \
   -include firmware/lib/definitions \
   -t firmware/lib/templates/registers.tmpl \
-  -o firmware/G-LED-5V/lib/registers.h \
-  firmware/G-LED-5V/G-LED-5V.sprk
+  -o boards/cogs/G-LED-5V/firmware/lib/registers.h \
+  boards/cogs/G-LED-5V/firmware/G-LED-5V.sprk
 ```
 
 `-include` may be repeated. Import paths are also searched relative to the `.sprk` file's directory.
@@ -43,6 +43,18 @@ internal/
 testdata/            D-LED-5V fixture + golden registers.h
 ```
 
+sprkc build boards/cogs/G-LED-5V/firmware/
+```
+
+`build` writes `lib/<board>/registers.h`, `init.cpp`, and `bin/json/<board>.json`.
+
+```bash
+sprkc sdk
+# or: scripts/generate-sdk
+```
+
+Writes host headers under `firmware/sdk/sprocklets/` (`sprocklets.h`, `switch.h`, `G-*.h`).
+
 ## Tests
 
 ```bash
@@ -51,4 +63,4 @@ cd tools/sprkc && go test ./...
 
 ## Status
 
-v0.1 bootstrap: parse `.sprk`, `generate registers` with golden test on `D-LED-5V.sprk`. `init`, `json`, and `sdk` generators next.
+v0.1: parse `.sprk`, `generate` (registers/init/json/sdk), `build`, and `sdk` for host headers.

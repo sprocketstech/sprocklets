@@ -1,15 +1,16 @@
 package main
 
 import (
-	"flag"
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"sprockets.tech/sprocklets/sboardc/internal/compile"
+	"sprockets.tech/sprocklets/sboardc/internal/emit"
 )
 
-const version = "0.1.0"
+const version = "0.4.0"
 
 func main() {
 	if len(os.Args) < 2 {
@@ -21,8 +22,10 @@ func main() {
 		fmt.Println(version)
 	case "validate":
 		validateCmd(os.Args[2:])
-	case "compile":
-		compileCmd(os.Args[2:])
+	case "import":
+		importCmd(os.Args[2:])
+	case "build":
+		buildCmd(os.Args[2:])
 	case "help", "-h", "--help":
 		usage()
 	default:
@@ -33,16 +36,23 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintf(os.Stderr, `sboardc — Sprocklet board compiler (sboard/part DSL → atopile)
+	fmt.Fprintf(os.Stderr, `sboardc — Sprocklet board compiler (.part/.sboard DSL + KiCad schematics)
 
 Usage:
   sboardc version
   sboardc validate <path>...
-  sboardc compile <file.sboard> -o <out-dir>
+  sboardc import <D-LED-5V.kicad_sch> [-o G-LED-5V.kicad_sch]
+  sboardc build <file.sboard>
+
+Workflow:
+  1. Author <board>.kicad_sch in KiCad (tht base schematic).
+  2. sboardc build → updates <board>.sboard from schematic, syncs BOM fields on
+     the tht schematic from .part catalogs, validates, generates SMT variants.
 
 Examples:
   sboardc validate ./components ./lib
-  sboardc compile boards/cogs/G-EXAMPLE/G-EXAMPLE.sboard -o obj/G-EXAMPLE
+  sboardc build boards/cogs/G-LED-5V/G-LED-5V.sboard
+  ./scripts/build G-LED-5V
 `)
 }
 
@@ -58,43 +68,55 @@ func validateCmd(args []string) {
 	fmt.Println("ok")
 }
 
-func compileCmd(args []string) {
-	fs := flag.NewFlagSet("compile", flag.ExitOnError)
-	out := fs.String("o", "", "output directory under obj/")
-	fs.Parse(args)
-	rest := fs.Args()
-	if len(rest) != 1 {
-		fmt.Fprintln(os.Stderr, "compile: expected exactly one .sboard file")
+func buildCmd(args []string) {
+	if len(args) == 0 {
+		fmt.Fprintln(os.Stderr, "build: expected a .sboard file")
 		os.Exit(1)
 	}
-	boardPath := rest[0]
-	if *out == "" {
-		fmt.Fprintln(os.Stderr, "compile: -o required")
-		os.Exit(1)
-	}
+	boardPath := args[0]
 	repoRoot, err := findRepoRoot()
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "compile: %v\n", err)
-		os.Exit(1)
-	}
-	outAbs, err := filepath.Abs(*out)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "compile: %v\n", err)
+		fmt.Fprintf(os.Stderr, "build: %v\n", err)
 		os.Exit(1)
 	}
 	boardAbs, err := filepath.Abs(boardPath)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "compile: %v\n", err)
+		fmt.Fprintf(os.Stderr, "build: %v\n", err)
 		os.Exit(1)
 	}
-	if err := compile.Board(boardAbs, compile.Config{
-		RepoRoot: repoRoot,
-		OutDir:   outAbs,
-	}); err != nil {
-		fmt.Fprintf(os.Stderr, "compile: %v\n", err)
+	boardDir := emit.BoardSourceDir(boardAbs)
+	if err := compile.Board(boardAbs, compile.Config{RepoRoot: repoRoot, BoardDir: boardDir}); err != nil {
+		fmt.Fprintf(os.Stderr, "build: %v\n", err)
 		os.Exit(1)
 	}
-	fmt.Printf("wrote %s\n", outAbs)
+	fmt.Printf("built KiCad project in %s\n", boardDir)
+}
+
+func importCmd(args []string) {
+	if len(args) == 0 {
+		fmt.Fprintln(os.Stderr, "import: expected legacy D-LED-5V.kicad_sch")
+		os.Exit(1)
+	}
+	src := args[0]
+	dst := strings.TrimSuffix(filepath.Base(src), ".kicad_sch")
+	dst = strings.Replace(dst, "D-LED-5V", "G-LED-5V", 1) + ".kicad_sch"
+	for i := 1; i < len(args); i++ {
+		if args[i] == "-o" && i+1 < len(args) {
+			dst = args[i+1]
+			i++
+		}
+	}
+	if err := emit.ImportDLED5V(src, dst); err != nil {
+		fmt.Fprintf(os.Stderr, "import: %v\n", err)
+		os.Exit(1)
+	}
+	repoRoot, err := findRepoRoot()
+	if err == nil {
+		boardDir := filepath.Dir(dst)
+		_ = emit.WriteSymLibTable(boardDir, repoRoot)
+		_ = emit.WriteFpLibTable(boardDir, repoRoot)
+	}
+	fmt.Printf("imported %s\n", dst)
 }
 
 func findRepoRoot() (string, error) {

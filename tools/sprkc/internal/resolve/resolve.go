@@ -58,6 +58,7 @@ func parseMerged(path string, cfg Config, seen map[string]bool) (*ast.Program, e
 	if err != nil {
 		return nil, err
 	}
+	merged.LocalEnums = append([]ast.Enum(nil), local.Enums...)
 	appendLocal(merged, local)
 	return merged, nil
 }

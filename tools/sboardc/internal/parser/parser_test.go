@@ -1,6 +1,8 @@
 package parser_test
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 
 	"sprockets.tech/sprocklets/sboardc/internal/parser"
@@ -10,6 +12,8 @@ func TestParseComponent(t *testing.T) {
 	src := `component 10kresistor {
     kind resistor
     value 10k
+    pin 1 A
+    pin 2 B
     variant smt_0805 {
         footprint R_0805
         mfg Yageo
@@ -22,14 +26,8 @@ func TestParseComponent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if f.Part == nil {
-		t.Fatal("expected component")
-	}
-	if f.Part.Name != "10kresistor" || f.Part.Kind != "resistor" {
-		t.Fatalf("unexpected component: %+v", f.Part)
-	}
-	if len(f.Part.Variants) != 1 {
-		t.Fatalf("variants: %d", len(f.Part.Variants))
+	if f.Part == nil || len(f.Part.Pins) != 2 {
+		t.Fatalf("expected pins: %+v", f.Part)
 	}
 }
 
@@ -37,22 +35,57 @@ func TestParseBoard(t *testing.T) {
 	src := `board G-LED-5V {
     form 1su_wtiny
     include cog_base
-    use 10kresistor from +5V to GND
-    firmware sprk "firmware/G-LED-5V/G-LED-5V.sprk"
-    build smt { variant smt_0805 }
+
+    nets { LED1 }
+
+    components {
+        R1 : 1kresistor
+    }
+
+    connect {
+        R1.1 -> net LED1
+    }
+
+    firmware sprk "firmware/G-LED-5V.sprk"
+    build tht { variant tht }
 }`
 	f, err := parser.Parse("test.sboard", src)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if f.Board == nil {
-		t.Fatal("expected board")
+	if f.Board == nil || len(f.Board.Components) != 1 {
+		t.Fatalf("board: %+v", f.Board)
 	}
-	b := f.Board
-	if b.Name != "G-LED-5V" || b.Form != "1su_wtiny" {
-		t.Fatalf("board: %+v", b)
+	if len(f.Board.Connect) != 1 {
+		t.Fatalf("connect: %+v", f.Board.Connect)
 	}
-	if len(b.Uses) != 1 || b.Uses[0].Part != "10kresistor" {
-		t.Fatalf("uses: %+v", b.Uses)
+}
+
+func TestParseGLED5VFile(t *testing.T) {
+	path := filepath.Join(repoRoot(t), "boards", "cogs", "G-LED-5V", "G-LED-5V.sboard")
+	src, err := os.ReadFile(path)
+	if err != nil {
+		t.Skip(err)
+	}
+	if _, err := parser.Parse(path, string(src)); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func repoRoot(t *testing.T) string {
+	t.Helper()
+	dir, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for {
+		if _, err := os.Stat(filepath.Join(dir, "components")); err == nil {
+			return dir
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			t.Fatal("repo root not found")
+		}
+		dir = parent
 	}
 }

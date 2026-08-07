@@ -1,0 +1,17 @@
+#include "board.h"
+{{range .Entities -}}
+
+void {{.Name}}::init()
+{
+    deviceId({{.Name}}_DEVICE_ID);
+    deviceVersion({{.Name}}_DEVICE_VERSION);
+        {{- range .Properties}}
+        {{- if .Default }}
+    {{.Name}}({{.Default}});
+        {{- else }}
+    {{.Name}}(0);
+        {{- end}}
+        {{- end}}
+}
+
+{{end -}}

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build a Sprocklet board: sboardc → atopile → artifacts in obj/
+# Build a Sprocklet board: sboardc → KiCad .kicad_pro + per-variant .kicad_sch
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -11,12 +11,8 @@ if [[ -z "$BOARD" ]]; then
   exit 1
 fi
 
-VARIANTS="${VARIANTS:-smt tht}"
 SBARDC="${SBARDC:-sboardc}"
-ATO="${ATO:-ato}"
-
 SBARD_SRC="$ROOT/boards/cogs/${BOARD}/${BOARD}.sboard"
-OBJ_DIR="$ROOT/obj/${BOARD}"
 
 if [[ ! -f "$SBARD_SRC" ]]; then
   echo "error: board source not found: $SBARD_SRC" >&2
@@ -24,21 +20,18 @@ if [[ ! -f "$SBARD_SRC" ]]; then
 fi
 
 if ! command -v "$SBARDC" &>/dev/null; then
-  echo "error: sboardc not found (install: go install ./tools/sboardc/...)" >&2
-  exit 1
+  echo "installing sboardc..."
+  (cd "$ROOT/tools/sboardc" && go install ./cmd/sboardc)
 fi
 
-if ! command -v "$ATO" &>/dev/null; then
-  echo "error: ato not found (install: uv tool install atopile)" >&2
-  exit 1
-fi
+echo "==> sboardc build $BOARD"
+"$SBARDC" build "$SBARD_SRC"
 
-echo "==> sboardc compile $BOARD"
-"$SBARDC" compile "$SBARD_SRC" -o "$OBJ_DIR"
-
-echo "==> atopile build ($VARIANTS)"
-for v in $VARIANTS; do
-  (cd "$OBJ_DIR" && "$ATO" build "$v")
+echo "==> done"
+BOARD_DIR="$ROOT/boards/cogs/${BOARD}"
+for pro in "$BOARD_DIR"/*.kicad_pro "$BOARD_DIR"/*/*.kicad_pro; do
+  [[ -f "$pro" ]] || continue
+  rel="${pro#"$BOARD_DIR"/}"
+  base="$(basename "$pro" .kicad_pro)"
+  echo "    $rel  (+ matching .kicad_sch / .kicad_pcb)"
 done
-
-echo "==> done: $OBJ_DIR"

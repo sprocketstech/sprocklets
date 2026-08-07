@@ -1,0 +1,11 @@
+//*********************************************
+// Switch type
+//
+enum DSPROCKLET_SWITCH_TYPE
+{
+    DSPROCKLET_SWITCH_NONE = 0 (description="No switch attached");
+    DSPROCKLET_SWITCH_MOMENTARY (description="A momentary switch is attached");
+    DSPROCKLET_SWITCH_TOGGLE (description="A toggle switch is attached");
+}
+
+

@@ -12,6 +12,8 @@ const (
 
 	LBRACE // {
 	RBRACE // }
+	COLON  // :
+	ARROW  // ->
 )
 
 // Token is a scanned lexical unit with source position.

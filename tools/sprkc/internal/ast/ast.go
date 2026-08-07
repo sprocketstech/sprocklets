@@ -2,11 +2,12 @@ package ast
 
 // Program is the merged result of a sprk file and its imports.
 type Program struct {
-	Path      string
-	Options   []OptionDef
-	Externals []string
-	Enums     []Enum
-	Entities  []Entity
+	Path        string
+	Options     []OptionDef
+	Externals   []string
+	Enums       []Enum
+	LocalEnums  []Enum // enums declared in the root file only (for SDK headers)
+	Entities    []Entity
 }
 
 // OptionDef declares a custom option attachment (entity or attribute).
