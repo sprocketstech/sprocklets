@@ -1,4 +1,4 @@
-board S-SPC-01 {
+board S-SPC-02 {
     form 2su_wtiny
     include structure_passthrough
 

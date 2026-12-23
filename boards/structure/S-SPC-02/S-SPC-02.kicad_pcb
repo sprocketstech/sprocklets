@@ -141,7 +141,7 @@
 		)
 		(path "/00000000-0000-0000-0000-000060a55bf7")
 		(sheetname "/")
-		(sheetfile "S-SPC-01.kicad_sch")
+		(sheetfile "S-SPC-02.kicad_sch")
 		(attr board_only exclude_from_pos_files allow_missing_courtyard)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_poly
@@ -422,7 +422,7 @@
 		)
 		(path "/dea91bab-121c-4aa0-9c5f-fa1acdba4179")
 		(sheetname "/")
-		(sheetfile "S-SPC-01.kicad_sch")
+		(sheetfile "S-SPC-02.kicad_sch")
 		(attr exclude_from_pos_files)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
@@ -586,7 +586,7 @@
 		)
 		(path "/00000000-0000-0000-0000-00005eac4c42")
 		(sheetname "/")
-		(sheetfile "S-SPC-01.kicad_sch")
+		(sheetfile "S-SPC-02.kicad_sch")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -1103,7 +1103,7 @@
 		)
 		(path "/00000000-0000-0000-0000-00005eac534f")
 		(sheetname "/")
-		(sheetfile "S-SPC-01.kicad_sch")
+		(sheetfile "S-SPC-02.kicad_sch")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -1386,7 +1386,7 @@
 		)
 		(path "/51cdda2a-93ee-44b9-bd5b-21cab7de0933")
 		(sheetname "/")
-		(sheetfile "S-SPC-01.kicad_sch")
+		(sheetfile "S-SPC-02.kicad_sch")
 		(attr exclude_from_pos_files)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
@@ -1464,7 +1464,7 @@
 			)
 		)
 	)
-	(gr_text "S-SPC-01"
+	(gr_text "S-SPC-02"
 		(at 37.2 38.1 -90)
 		(layer "B.SilkS")
 		(uuid "24504bb2-0bf5-48a5-b0de-6564f523931f")

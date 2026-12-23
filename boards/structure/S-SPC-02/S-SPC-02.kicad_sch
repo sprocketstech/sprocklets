@@ -1525,7 +1525,7 @@
 			(uuid "bc6d327c-6cbe-4d05-8f70-f30d4c8dc5e6")
 		)
 		(instances
-			(project "S-SPC-01"
+			(project "S-SPC-02"
 				(path "/689470a7-9c37-40e0-b398-77c2d56eb5ed"
 					(reference "J1")
 					(unit 1)
@@ -1682,7 +1682,7 @@
 			(uuid "7e519fb7-83a5-4e3c-982f-506521ab5c6e")
 		)
 		(instances
-			(project "S-SPC-01"
+			(project "S-SPC-02"
 				(path "/689470a7-9c37-40e0-b398-77c2d56eb5ed"
 					(reference "J2")
 					(unit 1)
@@ -1758,7 +1758,7 @@
 			(uuid "2af1b96e-0ff2-4f59-920b-24064191ade3")
 		)
 		(instances
-			(project "S-SPC-01"
+			(project "S-SPC-02"
 				(path "/689470a7-9c37-40e0-b398-77c2d56eb5ed"
 					(reference "#PWR01")
 					(unit 1)
@@ -1835,7 +1835,7 @@
 			(uuid "2d0986d0-02ad-4b4b-8558-831b3048df7f")
 		)
 		(instances
-			(project "S-SPC-01"
+			(project "S-SPC-02"
 				(path "/689470a7-9c37-40e0-b398-77c2d56eb5ed"
 					(reference "#PWR02")
 					(unit 1)
@@ -1912,7 +1912,7 @@
 			(uuid "8d0f0dcc-1543-4534-9165-c7971f75e422")
 		)
 		(instances
-			(project "S-SPC-01"
+			(project "S-SPC-02"
 				(path "/689470a7-9c37-40e0-b398-77c2d56eb5ed"
 					(reference "#PWR03")
 					(unit 1)
@@ -1989,7 +1989,7 @@
 			(uuid "7d1e3e8f-b5aa-4e4d-ab4e-c1866eaa1834")
 		)
 		(instances
-			(project "S-SPC-01"
+			(project "S-SPC-02"
 				(path "/689470a7-9c37-40e0-b398-77c2d56eb5ed"
 					(reference "#PWR06")
 					(unit 1)
@@ -2066,7 +2066,7 @@
 			(uuid "95b55985-89f6-4300-9378-790301ac6592")
 		)
 		(instances
-			(project "S-SPC-01"
+			(project "S-SPC-02"
 				(path "/689470a7-9c37-40e0-b398-77c2d56eb5ed"
 					(reference "#PWR04")
 					(unit 1)
@@ -2142,7 +2142,7 @@
 			(uuid "a14cc3b1-ca4d-430e-aa35-025ac061b16b")
 		)
 		(instances
-			(project "S-SPC-01"
+			(project "S-SPC-02"
 				(path "/689470a7-9c37-40e0-b398-77c2d56eb5ed"
 					(reference "#PWR05")
 					(unit 1)
@@ -2218,7 +2218,7 @@
 			(uuid "0fc48537-bda6-45cf-8d16-3282cb33f001")
 		)
 		(instances
-			(project "S-SPC-01"
+			(project "S-SPC-02"
 				(path "/689470a7-9c37-40e0-b398-77c2d56eb5ed"
 					(reference "#FLG0101")
 					(unit 1)
@@ -2294,7 +2294,7 @@
 			(uuid "4b9e8cdd-a9bf-40d9-84d9-aec6b912a275")
 		)
 		(instances
-			(project "S-SPC-01"
+			(project "S-SPC-02"
 				(path "/689470a7-9c37-40e0-b398-77c2d56eb5ed"
 					(reference "#FLG0102")
 					(unit 1)
@@ -2370,7 +2370,7 @@
 			(uuid "58f1fe81-c71f-4145-8464-8c532ecf136f")
 		)
 		(instances
-			(project "S-SPC-01"
+			(project "S-SPC-02"
 				(path "/689470a7-9c37-40e0-b398-77c2d56eb5ed"
 					(reference "#FLG0103")
 					(unit 1)
@@ -2446,7 +2446,7 @@
 			(uuid "e484ce8e-7471-4c8c-a81b-65d08aa0b35e")
 		)
 		(instances
-			(project "S-SPC-01"
+			(project "S-SPC-02"
 				(path "/689470a7-9c37-40e0-b398-77c2d56eb5ed"
 					(reference "#PWR0101")
 					(unit 1)
@@ -2522,7 +2522,7 @@
 			(uuid "1e93bed3-af85-471a-ae37-c2644e3dadf3")
 		)
 		(instances
-			(project "S-SPC-01"
+			(project "S-SPC-02"
 				(path "/689470a7-9c37-40e0-b398-77c2d56eb5ed"
 					(reference "#PWR0102")
 					(unit 1)
@@ -2598,7 +2598,7 @@
 			(uuid "83437958-a3a9-4953-9909-007e92b2a64f")
 		)
 		(instances
-			(project "S-SPC-01"
+			(project "S-SPC-02"
 				(path "/689470a7-9c37-40e0-b398-77c2d56eb5ed"
 					(reference "#PWR0103")
 					(unit 1)
@@ -2672,7 +2672,7 @@
 			)
 		)
 		(instances
-			(project "S-SPC-01"
+			(project "S-SPC-02"
 				(path "/689470a7-9c37-40e0-b398-77c2d56eb5ed"
 					(reference "L1")
 					(unit 1)
@@ -2746,7 +2746,7 @@
 			)
 		)
 		(instances
-			(project "S-SPC-01"
+			(project "S-SPC-02"
 				(path "/689470a7-9c37-40e0-b398-77c2d56eb5ed"
 					(reference "M1")
 					(unit 1)

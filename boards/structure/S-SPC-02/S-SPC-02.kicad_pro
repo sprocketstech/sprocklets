@@ -39,7 +39,7 @@
   },
   "boards": [],
   "meta": {
-    "filename": "S-SPC-01.kicad_pro",
+    "filename": "S-SPC-02.kicad_pro",
     "version": 3
   },
   "net_settings": {
@@ -128,8 +128,8 @@
     "subpart_id_separator": 0,
     "top_level_sheets": [
       {
-        "filename": "S-SPC-01.kicad_sch",
-        "name": "S-SPC-01",
+        "filename": "S-SPC-02.kicad_sch",
+        "name": "S-SPC-02",
         "uuid": "689470a7-9c37-40e0-b398-77c2d56eb5ed"
       }
     ]
@@ -137,7 +137,7 @@
   "sheets": [
     [
       "689470a7-9c37-40e0-b398-77c2d56eb5ed",
-      "S-SPC-01"
+      "S-SPC-02"
     ]
   ],
   "text_variables": {}
