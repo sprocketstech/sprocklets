@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Flash cog firmware from bin/<board>/ using avrdude (fuses + hex).
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=lib/board-firmware.sh
+source "$SCRIPT_DIR/lib/board-firmware.sh"
+
+ROOT="$(board_firmware_root)"
+BOARD="${1:-}"
+SKIP_FUSES=0
+shift || true
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --skip-fuses) SKIP_FUSES=1; shift ;;
+    -h|--help)
+      echo "Usage: scripts/flash-firmware <board-name> [--skip-fuses]" >&2
+      echo "Env: AVRDUDE_PROGRAMMER (default: from manifest or usbasp)" >&2
+      echo "     AVRDUDE_PORT / UPLOAD_PORT (optional serial port)" >&2
+      echo "     AVRDUDE (path to avrdude binary)" >&2
+      exit 0
+      ;;
+    *)
+      echo "error: unknown argument $1" >&2
+      exit 1
+      ;;
+  esac
+done
+
+if [[ -z "$BOARD" ]]; then
+  echo "Usage: scripts/flash-firmware <board-name> [--skip-fuses]" >&2
+  exit 1
+fi
+
+MANIFEST="$(firmware_manifest_path "$BOARD")"
+HEX="$(firmware_hex_path "$BOARD")"
+if [[ ! -f "$MANIFEST" ]]; then
+  echo "error: missing $MANIFEST (run scripts/build-firmware $BOARD first)" >&2
+  exit 1
+fi
+if [[ ! -f "$HEX" ]]; then
+  echo "error: missing $HEX (run scripts/build-firmware $BOARD first)" >&2
+  exit 1
+fi
+
+AVRDUDE_BIN="$(find_avrdude)"
+PART="$(read_manifest_var "$MANIFEST" avrdude_part)"
+PROGRAMMER="${AVRDUDE_PROGRAMMER:-$(read_manifest_var "$MANIFEST" programmer)}"
+LFUSE="$(read_manifest_var "$MANIFEST" lfuse)"
+HFUSE="$(read_manifest_var "$MANIFEST" hfuse)"
+EFUSE="$(read_manifest_var "$MANIFEST" efuse)"
+PORT="${AVRDUDE_PORT:-${UPLOAD_PORT:-}}"
+
+args=(-c "$PROGRAMMER" -p "$PART")
+if [[ -n "$PORT" ]]; then
+  args+=(-P "$PORT")
+fi
+
+echo "==> avrdude: ${args[*]}"
+echo "    hex: $HEX"
+
+if [[ "$SKIP_FUSES" -eq 0 ]]; then
+  echo "==> programming fuses (lfuse=$LFUSE hfuse=$HFUSE efuse=$EFUSE)"
+  "$AVRDUDE_BIN" "${args[@]}" \
+    -U "lfuse:w:${LFUSE}:m" \
+    -U "hfuse:w:${HFUSE}:m" \
+    -U "efuse:w:${EFUSE}:m"
+fi
+
+echo "==> flashing firmware"
+"$AVRDUDE_BIN" "${args[@]}" -U "flash:w:${HEX}:i"
+
+echo "==> done"

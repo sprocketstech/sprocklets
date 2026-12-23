@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Build board hardware: sboardc → KiCad projects + bin/<board>/{tht,0805} BOM
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=lib/board-hardware.sh
+source "$SCRIPT_DIR/lib/board-hardware.sh"
+BOARD="${1:-}"
+
+if [[ -z "$BOARD" ]]; then
+  echo "Usage: scripts/build-hardware <board-name>" >&2
+  echo "Example: scripts/build-hardware G-LED-5V" >&2
+  exit 1
+fi
+
+SBARD_SRC="$(find_board_sboard "$ROOT" "$BOARD")" || {
+  echo "error: board source not found: $BOARD (searched boards/{cogs,controllers,power,structure}/)" >&2
+  exit 1
+}
+
+echo "==> sboardc build $BOARD"
+run_sboardc build "$SBARD_SRC"
+
+if command -v "${KICAD_CLI:-kicad-cli}" &>/dev/null; then
+  echo "==> export STEP"
+  "$SCRIPT_DIR/export-step" "$BOARD"
+else
+  echo "warning: kicad-cli not found; skipping STEP export" >&2
+fi
+
+echo "==> done (hardware)"
+BOARD_DIR="$(dirname "$SBARD_SRC")"
+BIN_DIR="$ROOT/bin/${BOARD}"
+for pro in "$BOARD_DIR"/*.kicad_pro "$BOARD_DIR"/*/*.kicad_pro; do
+  [[ -f "$pro" ]] || continue
+  rel="${pro#"$BOARD_DIR"/}"
+  echo "    $rel  (+ matching .kicad_sch / .kicad_pcb)"
+done
+if [[ -d "$BIN_DIR" ]]; then
+  echo "    bin/${BOARD}/  (${BOARD}-{tht,0805}.{step,bom.xlsx})"
+fi

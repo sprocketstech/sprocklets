@@ -1,0 +1,20 @@
+board G-EXAMPLE {
+    form 2su_wtiny
+    include cog_base
+
+    nets {
+        DEMO
+    }
+
+    components {
+        R1 : 10kresistor
+    }
+
+    connect {
+        R1.1 -> net DEMO
+        R1.2 -> net MCU_PB3
+    }
+
+    firmware sprk "firmware/G-EXAMPLE.sprk"
+    build tht { variant tht }
+}

@@ -1,0 +1,19 @@
+component 0rlink {
+    kind resistor
+    value 0
+
+    pin 1 A
+    pin 2 B
+
+    variant tht {
+        package axial
+        footprint Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal
+        symbol Device:R
+        mount tht
+        mfg Yageo
+        mfg_part ZOR-25-B-52-0R
+        // Mouser PN follows the series pattern; confirm on mouser.com
+        mouser 603-ZOR-25-B-52-0R
+        desc "RES 0 OHM JUMPER AXIAL"
+    }
+}

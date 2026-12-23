@@ -1,0 +1,34 @@
+// 10 uF ceramic: regulator inputs, and the AZ1117C output. Not for the LM1086 output (see 10uftantalum).
+component 10ufcapacitor {
+    kind capacitor
+    value 10u
+    tol 10%
+
+    pin 1 A
+    pin 2 B
+
+    variant smt_0805 {
+        package "0805"
+        footprint Capacitor_SMD:C_0805_2012Metric
+        symbol Device:C
+        mount smd
+        mfg Murata
+        mfg_part GRM21BR61E106KA73L
+        // TODO: look up the Mouser PN (not confirmed)
+        mouser "TODO"
+        desc "CAP CER 10UF 25V X5R 0805"
+    }
+
+    variant tht {
+        package radial
+        // 5 mm pitch is from the distributor listing; body outline inferred, check the TDK drawing
+        footprint Capacitor_THT:C_Rect_L7.0mm_W3.5mm_P5.00mm
+        symbol Device:C
+        mount tht
+        mfg TDK
+        mfg_part FG26X7R1E106KRT00
+        // Mouser PN from a third-party BOM; confirm on mouser.com
+        mouser 810-FG26X7R1E106KRT0
+        desc "CAP CER 10UF 25V X7R RADIAL"
+    }
+}

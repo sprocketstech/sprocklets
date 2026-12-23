@@ -1,0 +1,35 @@
+component esp32_h2_zero {
+    kind mcu
+
+    // Pin order: Waveshare ESP32-H2-Zero schematic, header P8 (USB connector up, pin 1 top left).
+    pin +5V 1
+    pin GND 2
+    pin +3V3 3
+    pin GPIO0 4
+    pin GPIO1 5
+    pin GPIO2 6
+    pin GPIO3 7
+    pin GPIO4 8
+    pin GPIO5 9
+    pin GPIO10 10
+    pin GPIO11 11
+    pin GPIO12 12
+    pin GPIO13 13
+    pin GPIO14 14
+    pin GPIO22 15
+    pin GPIO25 16
+    pin RX 17
+    pin TX 18
+
+    variant default {
+        footprint sprocklets:Waveshare_ESP32-H2-Zero
+        symbol sprocklets:ESP32-H2-Zero
+        mount tht
+        mfg Waveshare
+        // Waveshare SKU 32260 (pre-soldered headers); SKU 32261 is the same board without headers
+        mfg_part ESP32-H2-Zero-M
+        // TODO: no Mouser listing found; sold by Waveshare and Amazon
+        mouser "N/A"
+        desc "ESP32-H2 MODULE USB-C, WITH HEADERS"
+    }
+}

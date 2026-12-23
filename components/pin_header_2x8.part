@@ -1,0 +1,34 @@
+component pin_header_2x8 {
+    kind connector
+    // GPIO header of C-ESP-H2 (pinout: spec controllers.md#gpio-header).
+    value 61301621121
+
+    pin 1 1
+    pin 2 2
+    pin 3 3
+    pin 4 4
+    pin 5 5
+    pin 6 6
+    pin 7 7
+    pin 8 8
+    pin 9 9
+    pin 10 10
+    pin 11 11
+    pin 12 12
+    pin 13 13
+    pin 14 14
+    pin 15 15
+    pin 16 16
+
+    variant default {
+        footprint Connector_PinHeader_2.54mm:PinHeader_2x08_P2.54mm_Vertical
+        symbol Connector_Generic:Conn_02x08_Odd_Even
+        mount tht
+        mfg "Wurth Elektronik"
+        mfg_part 61301621121
+        // Any standard 2.54 mm pin header fits.
+        // TODO: Mouser PN not confirmed; look it up by MFG_PART before ordering.
+        mouser TODO
+        desc "CONN HEADER 16POS 2.54MM 2 ROW STRAIGHT THT"
+    }
+}

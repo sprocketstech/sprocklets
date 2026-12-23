@@ -1,0 +1,77 @@
+import "sprocklet.sprk";
+import "sprocklet_switch.sprk";
+ 
+enum DLED5V_EFFECTS
+{
+    DLED5V_EFFECT_STATIC = 0 (description="Constant brightness");
+    DLED5V_EFFECT_SLOW_BLINK (description="A slow blink");
+    DLED5V_EFFECT_FAST_BLINK  (description="A fast blink");
+    DLED5V_EFFECT_BREATHE (description="A breathe effect");
+    DLED5V_EFFECT_CANDLE (description="A candle effect");
+    DLED5V_EFFECT_SPARKLE (description="A twinkle/sparkle effect");
+}
+
+enum DLED5V_SW_ACTION
+{
+    DLED5V_ACTION_NONE = 0 (description="No action");
+    DLED5V_ACTION_TOGGLE_LED (description="Toggle the LED");
+    DLED5V_ACTION_LED_OFF (description="Turn the LED off");
+    DLED5V_ACTION_LED_ON (description="Turn the LED on");
+}
+
+<<sprocklet>>
+entity DLED5V (device_id = 0xdead, device_version = 0x0001)
+{
+    ledState: boolean = 1 
+    (
+            friendly="led_state",
+            description="The state of the LED",
+            value_true="LED on",
+            value_false="LED off"
+    );
+    ledEffect: DLED5V_EFFECTS = DLED5V_EFFECT_STATIC
+    (
+        friendly="effect",
+        description="The effect to run for the LED"
+    );
+    ledBrightness: uint8 = 255
+    (
+        friendly="brightness",
+        description="The brightness of the LED (0=off, 255=full bright)"
+    );
+    switchAction: DLED5V_SW_ACTION = DLED5V_ACTION_NONE
+    (
+        friendly="sw_action",
+        description="The action to take when the switch is pressed"
+    );
+    switchType: DSPROCKLET_SWITCH_TYPE = DSPROCKLET_SWITCH_NONE
+    (
+        friendly="sw_type",
+        description="The type of switch attached"
+    );
+    switchAge: uint16 = 1000
+    (
+        friendly="age",
+        description="The time to hold the switch's state (in ms)"
+    );
+    switchToggleState: uint8 = 0 
+    (
+        readonly = true,
+        friendly="sw_state",
+        description="The state of the switch if a toggle switch",
+        value_true="Switch on",
+        value_false="Switch off"
+    );
+    switchMomentaryClickCount: uint8 = 0
+    (
+        readonly = true,
+        friendly="sw_click_count",
+        description="The number of clicks if a momentary switch"
+    );
+    switchMomentaryPressDuration: uint32 = 0 
+    (
+        readonly = true,
+        friendly="sw_press_dur",
+        description="The length of the press if a momentary switch (in ms)"
+    );
+}

@@ -1,0 +1,22 @@
+component dht22 {
+    kind sensor
+    // Temperature and humidity sensor of G-DHT-01, soldered in. A DHT11 has the same pins and pitch and fits
+    // the same holes (Aosong DHT11 and DHT22 datasheets); set the cog's sensorType register to match.
+    value DHT22
+
+    pin 1 VDD
+    pin 2 DATA
+    pin 3 NC
+    pin 4 GND
+
+    variant default {
+        footprint Sensor:ASAIR_AM2302_P2.54mm_Vertical
+        symbol Sensor:DHT11
+        mount tht
+        mfg Aosong
+        mfg_part DHT22
+        // TODO: Mouser PN not confirmed; look it up by MFG_PART before ordering.
+        mouser TODO
+        desc "SENSOR TEMP HUMIDITY 1-WIRE 4SIP THT"
+    }
+}

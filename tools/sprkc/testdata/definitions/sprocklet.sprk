@@ -1,0 +1,5 @@
+
+option device_id: int16 { entity }
+option device_version: int16 { entity }
+option size: int8 { attribute }
+option readonly: boolean { attribute }

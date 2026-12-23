@@ -1,0 +1,47 @@
+board G-LED-WS {
+    form 4su_wtiny
+    include cog_base
+
+    nets {
+        DATA
+        DATA5
+        DATA5R
+        SW1
+    }
+
+    components {
+        C2 : 100nfcapacitor
+        C3 : 100ufcapacitor
+        J3 : terminal_5
+        J4 : dip8_socket
+        J5 : dip8_socket
+        R2 : 220resistor
+        R3 : 10kresistor
+        U2 : tc4427a
+    }
+
+    connect {
+        C2.1 -> net +5V
+        C2.2 -> net GND
+        C3.1 -> net +5V
+        C3.2 -> net GND
+        J3.DATA -> net DATA5R
+        J3.GND1 -> net GND
+        J3.GND2 -> net GND
+        J3.SW -> net SW1
+        J3.VCC -> net +5V
+        R2.1 -> net DATA5R
+        R2.2 -> net DATA5
+        R3.1 -> net DATA
+        R3.2 -> net GND
+        U2.A -> net DATA
+        U2.B -> net GND
+        U2.GND -> net GND
+        U2.VCC -> net +5V
+        U2.Y -> net DATA5
+    }
+
+    firmware sprk "firmware/G-LED-WS.sprk"
+
+    build tht { variant tht }
+}

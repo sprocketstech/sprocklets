@@ -1,0 +1,120 @@
+import "sprocklet.sprk";
+import "sprocklet_switch.sprk";
+
+enum DLEDWS_SW_ACTION
+{
+    DLEDWS_ACTION_NONE = 0 (description="No action");
+    DLEDWS_ACTION_TOGGLE_LED (description="Toggle the LED");
+    DLEDWS_ACTION_LED_OFF (description="Turn the LED off");
+    DLEDWS_ACTION_LED_ON (description="Turn the LED on");
+}
+
+enum DLEDWS_LED_TYPE
+{
+    DLEDWS_LED_3_CHANNEL = 0 (description="3 channels per LED (RGB strips)");
+    DLEDWS_LED_4_CHANNEL (description="4 channels per LED (RGBW strips)");
+}
+
+<<sprocklet>>
+entity DLEDWS (device_id = 0xde02, device_version = 0x0001)
+{
+    switchAction: DLEDWS_SW_ACTION = DLEDWS_ACTION_NONE
+    (
+        friendly="sw_action",
+        description="The action to take when the switch is pressed"
+    );
+    switchType: DSPROCKLET_SWITCH_TYPE = DSPROCKLET_SWITCH_NONE
+    (
+        friendly="sw_type",
+        description="The type of switch attached"
+    );
+    switchAge: uint16 = 1000
+    (
+        friendly="age",
+        description="The time to hold the switch's state (in ms)"
+    );
+    switchToggleState: uint8 = 0
+    (
+        readonly = true,
+        friendly="sw_state",
+        description="The state of the switch if a toggle switch",
+        value_true="Switch on",
+        value_false="Switch off"
+    );
+    switchMomentaryClickCount: uint8 = 0
+    (
+        readonly = true,
+        friendly="sw_click_count",
+        description="The number of clicks if a momentary switch"
+    );
+    switchMomentaryPressDuration: uint32 = 0
+    (
+        readonly = true,
+        friendly="sw_press_dur",
+        description="The length of the press if a momentary switch (in ms)"
+    );
+    numLeds: uint8 = 8
+    (
+        friendly="num_leds",
+        description="The number of LEDs in the strip (up to 70 with 3 channels, 50 with 4)",
+        value_min="1",
+        value_max="70"
+    );
+    ledType: DLEDWS_LED_TYPE = DLEDWS_LED_3_CHANNEL
+    (
+        friendly="led_type",
+        description="Channels per LED; set it before writing any colour"
+    );
+    ledState: boolean = 1
+    (
+        friendly="led_state",
+        description="The state of the LEDs",
+        value_true="All LEDs on",
+        value_false="All LEDs off"
+    );
+    globalBrightness: uint8 = 255
+    (
+        friendly="global_brightness",
+        description="Set the brightness of all LEDs (0=off, 255=full bright)"
+    );
+    globalChannel1: uint8 = 0
+    (
+        friendly="global_channel_1",
+        description="Value for all LEDs of the first channel the strip expects (green on a GRB strip)"
+    );
+    globalChannel2: uint8 = 0
+    (
+        friendly="global_channel_2",
+        description="Value for all LEDs of the second channel the strip expects (red on a GRB strip)"
+    );
+    globalChannel3: uint8 = 0
+    (
+        friendly="global_channel_3",
+        description="Value for all LEDs of the third channel the strip expects (blue on a GRB strip)"
+    );
+    globalChannel4: uint8 = 0
+    (
+        friendly="global_channel_4",
+        description="Value for all LEDs of the fourth channel the strip expects; ignored with 3 channels"
+    );
+    powerLimit: uint16 = 1500
+    (
+        friendly="power_limit",
+        description="Strip current budget in mA; the cog scales LED values down to stay under it (capped at 1800). 65535 = no limit, only for a strip with its own power supply",
+        value_min="0",
+        value_max="65535"
+    );
+    powerEstimate: uint16 = 0
+    (
+        readonly = true,
+        friendly="power_estimate",
+        description="Estimated strip current in mA for the frame being displayed, after limiting"
+    );
+    // Registers 27-39 are reserved, so new settings don't move the pixel data.
+    pixelStart: uint8
+    (
+        register = 40,
+        friendly="pixel_start",
+        description="Start of the per-LED channel bytes, in the order the strip expects (3 or 4 bytes per LED)"
+    );
+}

@@ -1,0 +1,18 @@
+
+#pragma once
+
+#include <stdint.h>
+ 
+/**********************************************
+* Enumerations
+*/
+{{- range .Enums }}
+enum {{ .Name }}
+{
+    {{- $vlen := len .Values -}}
+    {{- $vlen = add $vlen -1 -}}
+    {{- range $index, $element := .Values }}
+    {{ $element.Name }} = {{ $element.Value }}{{if ne $index $vlen }}, {{ end }}
+    {{- end }}
+};    
+{{ end }}

@@ -1,0 +1,62 @@
+{{range .Entities -}}
+{{if EntityHasStereotype . "sprocklet" -}}
+{
+    "id": {{EntityOption . "device_id" }},
+    "version": {{EntityOption . "device_version" }},
+    "registers": [
+{{- $register := 5 -}}
+        {{- range $index, $element := .Properties -}}
+        {{- $propertySize := PropertyByteSize $element }}
+        {{- $register = RegisterAt $element $register }}
+        {
+            "name": "{{ AttrOption $element "friendly" }}",
+            "number": {{ $register }},
+        {{- $register = add $register $propertySize -}}
+            "size": {{ $propertySize }},
+        {{- if eq $element.TypeName "int16" }}
+            "signed": true,
+        {{- end }}
+            "readonly": {{ if AttrOption $element "readonly" }}{{ AttrOption $element "readonly" }}{{ else }}false{{ end }},
+            "description": "{{ AttrOption $element "description" }}",
+        {{- if eq $element.TypeName "boolean" }}
+            "values": {
+                "0": "{{ AttrOption $element "value_false" }}",
+                "1": "{{ AttrOption $element "value_true" }}"
+            }
+        {{- else if PropertyIsEnum $element }}
+        {{- $enum := FindEnum $element.TypeName }}
+            "values": {
+            {{- range $i, $ev := $enum.Values }}{{if $i}},{{end}}
+                "{{ $ev.Value }}": "{{ EnumValueOption $ev "description" $ev.Name }}"
+            {{- end }}
+            }
+        {{- else if HasAttrOption $element "value_min" }}
+            "value_range": {
+                "min": {{ AttrOption $element "value_min" }},
+                "max": {{ AttrOption $element "value_max" }}
+            }
+        {{- else }}
+            "value_any": true
+        {{- end}}
+        },
+        {{- end}}
+        {
+            "name": "device_id",
+            "number": 0,
+            "size": 2,
+            "readonly": true,
+            "description": "the ID of the device type",
+            "value_any": true
+        },
+        {
+            "name": "device_version",
+            "number": 2,
+            "size": 2,
+            "readonly": true,
+            "description": "the version of the device's firmware",
+            "value_any": true
+        }
+    ]
+}
+{{end -}}
+{{end}}

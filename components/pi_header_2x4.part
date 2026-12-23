@@ -1,0 +1,30 @@
+component pi_header_2x4 {
+    kind connector
+    // Host connector of C-RPI-01. A 2x4 IDC cable (pi_cable_2x4) joins it pin n <-> pin n to
+    // Raspberry Pi GPIO header pins 1-8, so the pin names are the Pi's (spec controllers.md#c-rpi-01).
+    // Pin 2 (5V) and pin 8 (GPIO14/TXD) are not connected on C-RPI-01.
+    value TST-104-01-G-D
+
+    pin +3V3 1
+    pin 5V_2 2
+    pin SDA 3
+    pin 5V 4
+    pin SCL 5
+    pin GND 6
+    pin GPIO4 7
+    pin GPIO14 8
+
+    variant default {
+        // Stock 2x4 box-header footprint (2.54 mm grid, odd/even numbering); body outline not yet
+        // checked against the Samtec TST drawing.
+        footprint Connector_IDC:IDC-Header_2x04_P2.54mm_Vertical
+        symbol Connector_Generic:Conn_02x04_Odd_Even
+        mount tht
+        mfg Samtec
+        mfg_part TST-104-01-G-D
+        // Mouser PN from a web search of Mouser's TST-104-01-G-D listing, 2026-12-18; page not opened, verify.
+        // Other Samtec parts here use the hyphenated form (200-TSW-106-16-G-S-RA).
+        mouser 200-TST10401GD
+        desc "CONN HEADER SHROUDED 8POS 2.54MM 2 ROW VERT THT"
+    }
+}

@@ -1,0 +1,21 @@
+// 10 uF tantalum for the LM1086 output: the regulator needs the capacitor's ESR for stability.
+component 10uftantalum {
+    kind capacitor
+    value "10u Ta"
+    tol 10%
+
+    pin 1 POS
+    pin 2 NEG
+
+    variant tht {
+        package radial
+        footprint Capacitor_THT:CP_Radial_Tantal_D5.5mm_P2.50mm
+        symbol Device:C_Polarized
+        mount tht
+        mfg KEMET
+        mfg_part T350E106K016AT
+        // TODO: look up the Mouser PN (not confirmed)
+        mouser "TODO"
+        desc "CAP TANT 10UF 16V 10% RADIAL"
+    }
+}

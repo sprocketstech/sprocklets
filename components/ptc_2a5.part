@@ -1,0 +1,19 @@
+component ptc_2a5 {
+    kind fuse
+    // Must match the schematic Value.
+    value PTC-2.5A
+
+    pin 1 A
+    pin 2 B
+
+    variant default {
+        footprint sprocklets:Fuse_Bourns_MF-R250
+        symbol Device:Polyfuse
+        mount tht
+        mfg Bourns
+        mfg_part MF-R250
+        // TODO: Mouser PN not confirmed
+        mouser TODO
+        desc "PTC RESET FUSE 30V 2.5A HOLD RADIAL"
+    }
+}

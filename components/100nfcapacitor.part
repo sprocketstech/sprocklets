@@ -1,0 +1,31 @@
+// 100 nF ceramic decoupling capacitor (X7R). Used by cog_base as C1 across ATtiny85 VCC/GND.
+component 100nfcapacitor {
+    kind capacitor
+    value 100n
+    tol 10%
+
+    pin 1 A
+    pin 2 B
+
+    variant smt_0805 {
+        package "0805"
+        footprint Capacitor_SMD:C_0805_2012Metric
+        symbol Device:C
+        mount smd
+        mfg KEMET
+        mfg_part C0805C104K5RACTU
+        mouser 80-C0805C104K5R
+        desc "CAP CER 0.1UF 50V X7R 0805"
+    }
+
+    variant tht {
+        package radial
+        footprint Capacitor_THT:C_Rect_L4.0mm_W2.5mm_P2.50mm
+        symbol Device:C
+        mount tht
+        mfg KEMET
+        mfg_part C320C104K5R5TA
+        mouser 80-C320C104K5R
+        desc "CAP CER 0.1UF 50V X7R RADIAL"
+    }
+}

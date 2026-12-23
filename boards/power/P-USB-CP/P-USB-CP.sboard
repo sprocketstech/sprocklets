@@ -1,0 +1,52 @@
+board P-USB-CP {
+    include power_base
+
+    nets {
+        CC1
+        CC2
+        VBUS
+    }
+
+    components {
+        C1 : 10uftantalum
+        C2 : 10ufcapacitor
+        D1 : blue_led
+        F1 : ptc_2a5
+        J2 : usb_c_tht
+        R1 : 5k1resistor
+        R2 : 5k1resistor
+        R3 : 1kresistor
+        U1 : lm1086
+    }
+
+    connect {
+        C1.1 -> net +3V3
+        C1.2 -> net GND
+        C2.1 -> net GND
+        C2.2 -> net +5V
+        D1.ANODE -> net +5V
+        F1.1 -> net VBUS
+        F1.2 -> net +5V
+        J2.CC1 -> net CC1
+        J2.CC2 -> net CC2
+        J2.GND_A1 -> net GND
+        J2.GND_A12 -> net GND
+        J2.GND_B1 -> net GND
+        J2.GND_B12 -> net GND
+        J2.SHIELD -> net GND
+        J2.VBUS_A4 -> net VBUS
+        J2.VBUS_A9 -> net VBUS
+        J2.VBUS_B4 -> net VBUS
+        J2.VBUS_B9 -> net VBUS
+        R1.1 -> net GND
+        R1.2 -> net CC1
+        R2.1 -> net GND
+        R2.2 -> net CC2
+        R3.2 -> net GND
+        U1.+3V3 -> net +3V3
+        U1.GND -> net GND
+        U1.VIN -> net +5V
+    }
+
+    build tht { variant tht }
+}

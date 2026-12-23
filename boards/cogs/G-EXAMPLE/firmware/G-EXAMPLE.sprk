@@ -1,0 +1,11 @@
+import "sprocklet.sprk";
+
+<<sprocklet>>
+entity GEXAMPLE (device_id = 0xbeef, device_version = 0x0001)
+{
+    tieHigh: uint8 = 1
+    (
+        friendly="tie",
+        description="Example PB3 pull-up sense"
+    );
+}

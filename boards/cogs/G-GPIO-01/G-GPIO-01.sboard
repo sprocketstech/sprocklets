@@ -1,0 +1,31 @@
+board G-GPIO-01 {
+    form 3su_wtiny
+    include cog_base
+
+    nets {
+        IO1
+        IO2
+    }
+
+    components {
+        J3 : terminal_4
+        J4 : dip8_socket
+        R1 : 220resistor
+        R2 : 220resistor
+    }
+
+    connect {
+        J3.LED+ -> net GND
+        J3.LED- -> net +3V3
+        J3.SW1 -> net IO1
+        J3.SW2 -> net IO2
+        R1.1 -> net IO1
+        R1.2 -> net MCU_PB4
+        R2.1 -> net IO2
+        R2.2 -> net MCU_PB3
+    }
+
+    firmware sprk "firmware/G-GPIO-01.sprk"
+
+    build tht { variant tht }
+}

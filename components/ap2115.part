@@ -1,0 +1,26 @@
+// Diodes (BCD) AP2115 3.3 V 1 A LDO, SOIC-8 (M package). Datasheet: Rev 1.1 Jul 2011.
+// Built-in foldback short-circuit limit (~50 mA) and thermal shutdown (160 C).
+// Needs 4.7 uF ceramic on VIN and VOUT. VIN abs max 6.5 V: pair with smaj5v0a TVS on +5V.
+component ap2115 {
+    kind ic
+
+    pin +3V3 1      // VOUT
+    pin NC1 2
+    pin NC2 3
+    pin NC3 4
+    pin EN 5
+    pin GND1 6
+    pin GND2 7
+    pin VIN 8
+
+    variant default {
+        package "SOIC-8"
+        footprint sprocklets:AP2115
+        symbol sprocklets:AP2115
+        mount smd
+        mfg DiodesInc
+        mfg_part AP2115M-3.3TRG1
+        mouser 621-AP2115M-3.3TRG1
+        desc "LDO 3.3V 1A SOIC-8"
+    }
+}

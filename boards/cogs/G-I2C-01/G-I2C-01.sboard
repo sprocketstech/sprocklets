@@ -1,0 +1,23 @@
+board G-I2C-01 {
+    form 2su_wtiny
+    include structure_passthrough
+
+    components {
+        J3 : pin_header_1x5
+        J4 : qwiic
+    }
+
+    connect {
+        J3.1 -> net +3V3
+        J3.2 -> net +5V
+        J3.3 -> net GND
+        J3.4 -> net SDA
+        J3.5 -> net SCL
+        J4.+3V3 -> net +3V3
+        J4.GND -> net GND
+        J4.SCL -> net SCL
+        J4.SDA -> net SDA
+    }
+
+    build tht { variant tht }
+}

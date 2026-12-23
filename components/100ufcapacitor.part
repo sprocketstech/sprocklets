@@ -1,0 +1,20 @@
+// 100 uF electrolytic: bulk capacitor on +5V at LED outputs. Optional: the board works without it.
+component 100ufcapacitor {
+    kind capacitor
+    value 100u
+    tol 20%
+
+    pin 1 POS
+    pin 2 NEG
+
+    variant tht {
+        package radial
+        footprint Capacitor_THT:CP_Radial_D5.0mm_P2.00mm
+        symbol Device:C_Polarized
+        mount tht
+        mfg Panasonic
+        mfg_part EEU-FR1C101
+        mouser 667-EEU-FR1C101
+        desc "CAP ALUM 100UF 16V 20% RADIAL 5X11MM"
+    }
+}

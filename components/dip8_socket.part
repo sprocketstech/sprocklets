@@ -1,0 +1,25 @@
+component dip8_socket {
+    kind connector
+    // Carries a DIP-8 chip (ATtiny85, TC4427A). BOM only: it solders into the chip's own pads.
+    // Pins are 0.78 mm diameter (Preci-Dip series 115 datasheet), so the footprint has 1.0 mm holes.
+    value 115-87-308-41-003101
+
+    pin 1 1
+    pin 2 2
+    pin 3 3
+    pin 4 4
+    pin 5 5
+    pin 6 6
+    pin 7 7
+    pin 8 8
+
+    variant default {
+        footprint sprocklets:DIP-8_W7.62mm_Socket_1.0mm
+        symbol Connector_Generic:Conn_02x04_Counter_Clockwise
+        mount tht
+        mfg Preci-Dip
+        mfg_part 115-87-308-41-003101
+        mouser 437-1158730841003101
+        desc "IC SOCKET DIP 8POS 7.62MM TURNED PIN THT"
+    }
+}

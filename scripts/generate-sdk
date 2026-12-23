@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Generate host SDK headers from .sprk definitions, and copy them into ../esphome-sprocklets if it is there
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=lib/board-firmware.sh
+source "$SCRIPT_DIR/lib/board-firmware.sh"
+
+run_sprkc sdk "$@"
+
+ESPHOME_DIR="$(board_firmware_root)/../esphome-sprocklets"
+if [[ $# -eq 0 && -d "$ESPHOME_DIR" ]]; then
+  run_sprkc sync-host "$ESPHOME_DIR"
+fi

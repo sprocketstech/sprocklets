@@ -1,0 +1,21 @@
+// Diodes AZ1117C 3.3 V LDO, SOT-223 (H package). Datasheet: DS36676. SMD counterpart of lm1086, same pins.
+// Abs max VIN 18 V, RthJA 100 C/W with heatsink copper. Output: 10 uF minimum, ceramic is fine.
+component az1117c {
+    kind ic
+
+    pin GND 1
+    pin +3V3 2      // VOUT, also the tab
+    pin VIN 3
+
+    variant default {
+        package "SOT-223"
+        footprint Package_TO_SOT_SMD:SOT-223-3_TabPin2
+        symbol Regulator_Linear:AZ1117-3.3
+        mount smd
+        mfg DiodesInc
+        mfg_part AZ1117CH-3.3TRG1
+        // Mouser PN follows the maker prefix used for ap2115; confirm on mouser.com
+        mouser 621-AZ1117CH-3.3TRG1
+        desc "LDO 3.3V SOT-223"
+    }
+}

@@ -1,0 +1,27 @@
+board power_base {
+    nets {
+        +5V 2A
+        GND 2A
+        +3V3
+        TX
+        RX
+        GPIO0
+        RST
+        ADC
+    }
+
+    components {
+        J1 : pwr_out_8
+    }
+
+    connect {
+        J1.+5V   -> net +5V
+        J1.GND   -> net GND
+        J1.+3V3  -> net +3V3
+        J1.TX    -> net TX
+        J1.RX    -> net RX
+        J1.GPIO0 -> net GPIO0
+        J1.RST   -> net RST
+        J1.ADC   -> net ADC
+    }
+}

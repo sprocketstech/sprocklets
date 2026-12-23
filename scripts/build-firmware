@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Codegen + build cog firmware: sprkc → PlatformIO (obj/) → bin/
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=lib/board-firmware.sh
+source "$SCRIPT_DIR/lib/board-firmware.sh"
+
+ROOT="$(board_firmware_root)"
+BOARD="${1:-}"
+ENV="${PIO_ENV:-attiny85}"
+TARGET="${2:-}"
+PIO="${PIO:-pio}"
+
+if [[ -z "$BOARD" ]]; then
+  echo "Usage: scripts/build-firmware <board-name> [pio-target]" >&2
+  echo "Example: scripts/build-firmware G-LED-5V" >&2
+  exit 1
+fi
+
+PROJECT="$(find_firmware_project "$ROOT" "$BOARD" || true)"
+if [[ -z "$PROJECT" ]]; then
+  echo "error: firmware project not found for board $BOARD" >&2
+  echo "  expected boards/*/$BOARD/firmware/" >&2
+  exit 1
+fi
+
+OBJ_DIR="$(firmware_obj_dir "$BOARD")"
+BIN_DIR="$(firmware_bin_dir "$BOARD")"
+mkdir -p "$OBJ_DIR" "$BIN_DIR"
+
+echo "==> sprkc build $PROJECT"
+run_sprkc build "$PROJECT"
+
+if [[ -n "$TARGET" ]]; then
+  echo "==> pio run -e $ENV --target $TARGET (obj: $OBJ_DIR)"
+  (cd "$PROJECT" && "$PIO" run -e "$ENV" --target "$TARGET")
+else
+  echo "==> pio run -e $ENV (obj: $OBJ_DIR)"
+  (cd "$PROJECT" && "$PIO" run -e "$ENV")
+fi
+
+write_firmware_manifest "$BOARD" "$PROJECT" "$ENV"
+copy_firmware_artifacts "$BOARD" "$OBJ_DIR" "$ENV"
+
+echo "==> done: $PROJECT"
+echo "    obj:  $OBJ_DIR/"
+echo "    bin:  $BIN_DIR/firmware.hex"
+if [[ -f "$BIN_DIR/${BOARD}.json" ]]; then
+  echo "    sprk: $BIN_DIR/${BOARD}.json"
+fi

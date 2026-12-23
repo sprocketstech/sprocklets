@@ -1,0 +1,21 @@
+component pin_header_1x3 {
+    kind connector
+    // Module header of G-DHT-01.
+    value 61300311121
+
+    pin 1 1
+    pin 2 2
+    pin 3 3
+
+    variant default {
+        footprint Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+        symbol Connector_Generic:Conn_01x03
+        mount tht
+        mfg "Wurth Elektronik"
+        mfg_part 61300311121
+        // Any standard 2.54 mm pin header fits.
+        // TODO: Mouser PN not confirmed; look it up by MFG_PART before ordering.
+        mouser TODO
+        desc "CONN HEADER 3POS 2.54MM STRAIGHT THT"
+    }
+}

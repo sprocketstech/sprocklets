@@ -1,0 +1,20 @@
+component cog_in {
+    kind connector
+
+    pin +5V 1
+    pin GND 2
+    pin SDA 3
+    pin SCL 4
+    pin +3V3 5
+    pin CPGM 6
+
+    variant default {
+        footprint sprocklets:SAMTEC_TSW-106-16-G-S-RA
+        symbol sprocklets:TSW-106-16-G-S-RA
+        mount tht
+        mfg Samtec
+        mfg_part TSW-106-16-G-S-RA
+        mouser 200-TSW-106-16-G-S-RA
+        desc "CONN HEADER 6POS 2.54MM RA THT"
+    }
+}

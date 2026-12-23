@@ -1,0 +1,20 @@
+// 5 V unidirectional TVS for the +5V input of power boards (recommended wherever an AP2115 is fed).
+// Standoff 5.0 V, breakdown 6.4-7.0 V, clamp 9.2 V @ 43.5 A, 400 W, leakage <= 800 uA @ 5 V.
+component smaj5v0a {
+    kind diode
+
+    pin K 1         // cathode -> +5V (KiCad has no unidirectional TVS symbol; D_Zener is the convention)
+    pin A 2         // anode -> GND
+
+    variant default {
+        package "SMA"
+        footprint Diode_SMD:D_SMA
+        symbol Device:D_Zener
+        mount smd
+        mfg Littelfuse
+        mfg_part SMAJ5.0A
+        // Mouser PN from distributor aggregators; confirm on mouser.com
+        mouser 576-SMAJ5.0A
+        desc "TVS DIODE 5VWM 9.2VC UNIDIR SMA"
+    }
+}

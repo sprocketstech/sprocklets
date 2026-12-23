@@ -1,0 +1,22 @@
+// TI LM1086 3.3 V 1.5 A LDO, TO-220 (NDE). Datasheet: SNVS039J. Through-hole option to ap2115.
+// Pin 1 GND, 2 VOUT (= tab), 3 VIN. No enable pin. Abs max VIN 27 V, RthJA 23 C/W.
+// Output capacitor must have ESR: 10 uF tantalum (or 50 uF aluminium), not a bare ceramic.
+// The tab is +3V3: isolate it from GND if a heatsink or enclosure touches it.
+component lm1086 {
+    kind ic
+
+    pin GND 1
+    pin +3V3 2      // VOUT, also the tab
+    pin VIN 3
+
+    variant default {
+        package "TO-220-3"
+        footprint Package_TO_SOT_THT:TO-220-3_Vertical
+        symbol Regulator_Linear:LT1086-3.3
+        mount tht
+        mfg "Texas Instruments"
+        mfg_part "LM1086CT-3.3/NOPB"
+        mouser 926-LM1086CT-3.3NOPB
+        desc "LDO 3.3V 1.5A TO-220-3"
+    }
+}

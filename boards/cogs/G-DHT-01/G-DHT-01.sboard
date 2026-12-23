@@ -1,0 +1,29 @@
+board G-DHT-01 {
+    form 4su_wtiny
+    include cog_base
+
+    components {
+        C2 : 100nfcapacitor
+        J3 : pin_header_1x3
+        J4 : dip8_socket
+        R1 : 5k1resistor
+        U2 : dht22
+    }
+
+    connect {
+        C2.1 -> net +3V3
+        C2.2 -> net GND
+        J3.1 -> net +3V3
+        J3.2 -> net MCU_PB3
+        J3.3 -> net GND
+        R1.1 -> net +3V3
+        R1.2 -> net MCU_PB3
+        U2.1 -> net +3V3
+        U2.2 -> net MCU_PB3
+        U2.4 -> net GND
+    }
+
+    firmware sprk "firmware/G-DHT-01.sprk"
+
+    build tht { variant tht }
+}

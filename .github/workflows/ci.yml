@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tools:
+    name: Compilers, board sources, SDK headers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+          cache: false
+      - run: go test ./tools/sboardc/... ./tools/sprkc/...
+      - run: go run ./tools/sboardc/cmd/sboardc validate ./components ./lib ./boards
+      - name: The committed SDK headers are current
+        run: |
+          go run ./tools/sprkc/cmd/sprkc sdk
+          git add -A firmware/sdk
+          git diff --cached --exit-code -- firmware/sdk
+
+  firmware:
+    name: Cog firmware
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+          cache: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install platformio
+      - run: pio test -e desktop -d firmware/common/libraries/sprocklet
+      - run: pio test -e desktop -d boards/cogs/G-LED-5V/firmware
+      - run: pio test -e desktop -d boards/cogs/G-LED-WS/firmware
+      - run: pio test -e desktop -d boards/cogs/G-GPIO-01/firmware
+      - run: pio test -e desktop -d boards/cogs/G-DHT-01/firmware
+      - run: bash ./scripts/build-firmware G-LED-5V
+      - run: bash ./scripts/build-firmware G-LED-WS
+      - run: bash ./scripts/build-firmware G-GPIO-01
+      - run: bash ./scripts/build-firmware G-DHT-01

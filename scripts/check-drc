@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# KiCad DRC against the combined OSH Park + PCBWay fab rules for every board PCB (tht + variants).
+# Rules come from each project's .kicad_pro + .kicad_dru, written by `sboardc fab` (tools/sboardc/fab.kicad_dru).
+# Usage: scripts/check-drc [board-name...]      (default: all boards)
+# Reports: obj/drc/<project>.json. Exit status 1 if any PCB has DRC errors.
+# Also checks the solder mask settings stored in each .kicad_pcb (OSH Park: expansion 0.0508 mm, min web 0).
+set -uo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+KICAD_CLI="${KICAD_CLI:-kicad-cli}"
+if ! command -v "$KICAD_CLI" &>/dev/null; then
+  for c in "/c/Program Files/KiCad/10.0/bin/kicad-cli.exe" "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"; do
+    [[ -x "$c" ]] && KICAD_CLI="$c" && break
+  done
+fi
+if ! command -v "$KICAD_CLI" &>/dev/null && [[ ! -x "$KICAD_CLI" ]]; then
+  echo "error: kicad-cli not found (install KiCad 10+ or set KICAD_CLI)" >&2
+  exit 2
+fi
+
+OUT="$ROOT/obj/drc"
+mkdir -p "$OUT"
+
+boards=("$@")
+if [[ ${#boards[@]} -eq 0 ]]; then
+  while IFS= read -r d; do boards+=("$(basename "$d")"); done < <(find "$ROOT/boards" -mindepth 2 -maxdepth 2 -type d | sort)
+fi
+
+fail=0
+for b in "${boards[@]}"; do
+  dir="$(find "$ROOT/boards" -mindepth 2 -maxdepth 2 -type d -name "$b" | head -1)"
+  if [[ -z "$dir" ]]; then
+    echo "error: board not found: $b" >&2
+    fail=1
+    continue
+  fi
+  for pcb in "$dir"/*.kicad_pcb "$dir"/*/*.kicad_pcb; do
+    [[ -f "$pcb" ]] || continue
+    base="$(basename "$pcb" .kicad_pcb)"
+    if [[ ! -f "${pcb%.kicad_pcb}.kicad_dru" ]]; then
+      echo "FAIL $base: no .kicad_dru (run: go run ./tools/sboardc/cmd/sboardc fab)"
+      fail=1
+      continue
+    fi
+    report="$OUT/$base.json"
+    log="$("$KICAD_CLI" pcb drc --severity-error --format json -o "$report" "$pcb" 2>&1)"
+    errors="$(printf '%s\n' "$log" | sed -n 's/^Found \([0-9]*\) violations.*/\1/p' | head -1)"
+    unconnected="$(printf '%s\n' "$log" | sed -n 's/^Found \([0-9]*\) unconnected items.*/\1/p' | head -1)"
+    errors="${errors:-?}"; unconnected="${unconnected:-?}"
+
+    mask="$(sed -n 's/^[[:space:]]*(pad_to_mask_clearance \([0-9.]*\)).*/\1/p' "$pcb" | head -1)"
+    web="$(sed -n 's/^[[:space:]]*(solder_mask_min_width \([0-9.]*\)).*/\1/p' "$pcb" | head -1)"
+    mask_note=""
+    [[ "${mask:-0}" != "0.0508" ]] && mask_note+="  [mask expansion ${mask:-0}, OSH Park wants 0.0508]"
+    [[ "${web:-0}" != "0" ]] && mask_note+="  [mask min web ${web}, OSH Park wants 0]"
+
+    if [[ "$errors" == "0" && "$unconnected" == "0" ]]; then
+      echo "ok   $base$mask_note"
+    else
+      echo "FAIL $base: $errors errors, $unconnected unconnected$mask_note  ($report)"
+      fail=1
+    fi
+  done
+done
+exit $fail

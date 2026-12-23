@@ -1,0 +1,40 @@
+board P-PGM-FT {
+    include power_base
+
+    nets {
+        DTR
+        RTS
+    }
+
+    components {
+        C1 : 10ufcapacitor
+        C2 : 10ufcapacitor
+        J2 : ftdi_6pin
+        R1 : 10kresistor
+        R2 : 1kresistor
+        R3 : 1kresistor
+        U1 : ap2115
+    }
+
+    connect {
+        C1.2 -> net GND
+        C2.1 -> net GND
+        C2.2 -> net +5V
+        J2.DTR -> net DTR
+        J2.GND -> net GND
+        J2.RTS -> net RTS
+        J2.RXD -> net TX
+        J2.TXD -> net RX
+        J2.VCC -> net +5V
+        R1.2 -> net +5V
+        R2.1 -> net DTR
+        R2.2 -> net GPIO0
+        R3.1 -> net RTS
+        R3.2 -> net RST
+        U1.GND1 -> net GND
+        U1.GND2 -> net GND
+        U1.VIN -> net +5V
+    }
+
+    build tht { variant smt_0805 }
+}

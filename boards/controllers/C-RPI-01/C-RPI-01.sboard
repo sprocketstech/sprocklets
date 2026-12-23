@@ -1,0 +1,26 @@
+board C-RPI-01 {
+    include controller_usb_base
+
+    nets {
+        PI_5V
+    }
+
+    components {
+        F1 : ptc_1a1
+        J1 : pi_header_2x4
+        W1 : pi_cable_2x4
+    }
+
+    connect {
+        F1.1 -> net PI_5V
+        F1.2 -> net +5V
+        J1.+3V3 -> net +3V3
+        J1.5V -> net PI_5V
+        J1.GND -> net GND
+        J1.GPIO4 -> net CPGM_OUT
+        J1.SCL -> net SCL
+        J1.SDA -> net SDA
+    }
+
+    build tht { variant tht }
+}

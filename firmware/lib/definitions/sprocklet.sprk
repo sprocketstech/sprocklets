@@ -1,0 +1,7 @@
+
+option device_id: int16 { entity }
+option device_version: int16 { entity }
+option size: int8 { attribute }
+// Pins the attribute to this register; the registers skipped before it are reserved.
+option register: int8 { attribute }
+option readonly: boolean { attribute }

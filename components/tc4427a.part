@@ -1,0 +1,25 @@
+// 3.3 V to 5 V buffer for through-hole builds: dual non-inverting driver, VIH 2.4 V, 4.5-18 V supply
+// (Microchip DS20001422). Ground the unused input. The SMD equivalent is lv1t34 (different pinout).
+// KiCad has no DIP symbol variant; the pinout is the same for PDIP and SOIC (DS20001422 table 3-1).
+component tc4427a {
+    kind ic
+
+    pin NC1 1
+    pin A 2
+    pin GND 3
+    pin B 4
+    pin YB 5
+    pin VCC 6
+    pin Y 7
+    pin NC2 8
+
+    variant tht {
+        footprint sprocklets:DIP-8_W7.62mm_Socket_1.0mm
+        symbol Driver_FET:TC4427xOA
+        mount tht
+        mfg Microchip
+        mfg_part TC4427ACPA
+        mouser 579-TC4427ACPA
+        desc "DUAL NON-INVERTING DRIVER 1.5A 4.5-18V DIP-8"
+    }
+}

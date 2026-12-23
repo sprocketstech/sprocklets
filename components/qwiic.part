@@ -1,0 +1,23 @@
+component qwiic {
+    kind connector
+    // Qwiic / STEMMA QT socket. Pin order 1 GND, 2 V+, 3 SDA, 4 SCL (Adafruit STEMMA QT technical specs,
+    // which follow the Qwiic convention). 3.3 V only.
+    // The two solder tabs (pad MP) are mechanical and have no net.
+    value SM04B-SRSS-TB
+
+    pin GND 1
+    pin +3V3 2
+    pin SDA 3
+    pin SCL 4
+
+    variant default {
+        footprint Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal
+        symbol Connector_Generic:Conn_01x04
+        mount smd
+        mfg JST
+        mfg_part "SM04B-SRSS-TB(LF)(SN)"
+        // TODO: Mouser PN not confirmed; look it up by MFG_PART before ordering.
+        mouser TODO
+        desc "CONN HEADER JST SH 4POS 1MM RA SMD"
+    }
+}

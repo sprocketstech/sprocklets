@@ -1,0 +1,121 @@
+(footprint "Fuse_Bourns_MF-R110"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Bourns MF-R110 radial PTC, 1.1 A hold, 5.1 mm lead pitch, body 8.9 x 3.0 mm (distributor listings). 1.0 mm drill and 1.2 mm lead stagger are inferred: check against the Bourns drawing")
+	(tags "PTC resettable fuse polyfuse")
+	(property "Reference" "REF**"
+		(at 2.55 -2.6 0)
+		(layer "F.SilkS")
+		(uuid "00347ebe-682f-4388-a20c-b2e28c24205d")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "Fuse_Bourns_MF-R110"
+		(at 2.55 3.8 0)
+		(layer "F.Fab")
+		(uuid "33eeda56-7079-475e-9b85-beba6a15211a")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(pad "1" thru_hole circle
+		(at 0 0)
+		(size 1.9 1.9)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "ca3b5f47-368d-4c4a-8ed6-a8e87bb03ad2")
+	)
+	(pad "2" thru_hole circle
+		(at 5.1 1.2)
+		(size 1.9 1.9)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "d22ca438-e9f7-46c7-9c92-25d1aaca071b")
+	)
+	(fp_rect
+		(start -1.9 -0.9)
+		(end 7 2.1)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "3ded0b51-a10e-4c03-a493-581aaafc3617")
+	)
+	(fp_line
+		(start -2.02 -1.22)
+		(end 7.12 -1.22)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "809681fe-45a8-47d8-8cef-6f9d4a6aaaf8")
+	)
+	(fp_line
+		(start -2.02 2.42)
+		(end 7.12 2.42)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "61a8f223-1a5f-45a6-9a03-b9462bb6200c")
+	)
+	(fp_line
+		(start -2.02 -1.22)
+		(end -2.02 2.42)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "10a61087-0f86-4abf-8f44-be3745140265")
+	)
+	(fp_line
+		(start 7.12 -1.22)
+		(end 7.12 2.42)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "938a2807-39d6-499b-a3cf-e41a39e74729")
+	)
+	(fp_rect
+		(start -2.4 -1.5)
+		(end 7.5 2.7)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "b786e9bf-99c4-4917-a9e9-1647e11b2c07")
+	)
+	(embedded_fonts no)
+	(model "../sprocklets.3dshapes/Fuse_Bourns_MF-R110.step"
+		(offset
+			(xyz 2.55 0.15 9.55)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz -90 0 0)
+		)
+	)
+)

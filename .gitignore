@@ -1,0 +1,25 @@
+bin/
+obj/
+
+# Go
+/tools/sboardc/bin/
+
+# KiCad / EDA backups
+.history/
+*-backups/
+*.kicad_pcb-bak
+*.kicad_sch-bak
+fp-info-cache
+
+# PlatformIO / firmware
+.pio/
+.pioenvs/
+.piolibdeps/
+
+# OS / editor
+.DS_Store
+*.swp
+*~
+
+# KiCad lock files (project open in KiCad)
+*.lck

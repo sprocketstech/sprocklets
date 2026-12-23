@@ -1,0 +1,56 @@
+import "sprocklet.sprk";
+
+enum GDHT01_TYPE
+{
+    GDHT01_TYPE_DHT22 = 0 (description="DHT22 or AM2302");
+    GDHT01_TYPE_DHT11 (description="DHT11");
+}
+
+enum GDHT01_STATUS
+{
+    GDHT01_STATUS_WAITING = 0 (description="No reading yet");
+    GDHT01_STATUS_OK (description="Temperature and humidity are valid");
+    GDHT01_STATUS_NO_RESPONSE (description="The sensor doesn't answer");
+    GDHT01_STATUS_BAD_DATA (description="The sensor's data is wrong; check sensorType");
+}
+
+<<sprocklet>>
+entity GDHT01 (device_id = 0xde05, device_version = 0x0001)
+{
+    sensorType: GDHT01_TYPE = GDHT01_TYPE_DHT22
+    (
+        friendly="sensor_type",
+        description="The sensor that is connected"
+    );
+    interval: uint8 = 10
+    (
+        friendly="interval",
+        description="Seconds between readings",
+        value_min="2",
+        value_max="255"
+    );
+    status: GDHT01_STATUS = GDHT01_STATUS_WAITING
+    (
+        readonly = true,
+        friendly="status",
+        description="Result of the last readings; an error is only shown after 3 failures in a row"
+    );
+    readCount: uint8 = 0
+    (
+        readonly = true,
+        friendly="read_count",
+        description="Goes up with every good reading; wraps from 255 to 0"
+    );
+    temperature: int16 = 0
+    (
+        readonly = true,
+        friendly="temperature",
+        description="Last good temperature in 0.1 degrees Celsius"
+    );
+    humidity: uint16 = 0
+    (
+        readonly = true,
+        friendly="humidity",
+        description="Last good relative humidity in 0.1 %"
+    );
+}

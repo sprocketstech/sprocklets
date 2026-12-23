@@ -1,0 +1,72 @@
+board C-ESP-H2 {
+    include controller_usb_base
+
+    nets {
+        GPIO0
+        GPIO1
+        GPIO13
+        GPIO14
+        GPIO2
+        GPIO22
+        GPIO23
+        GPIO24
+        GPIO25
+        GPIO3
+        GPIO4
+        GPIO5
+        MOD_5V
+    }
+
+    components {
+        F1 : ptc_1a1
+        J1 : pin_header_2x8
+        R1 : 5k1resistor
+        R2 : 5k1resistor
+        U1 : esp32_h2_zero
+    }
+
+    connect {
+        F1.1 -> net MOD_5V
+        F1.2 -> net +5V
+        J1.1 -> net +3V3
+        J1.10 -> net GPIO23
+        J1.11 -> net GPIO4
+        J1.12 -> net GPIO5
+        J1.13 -> net GPIO13
+        J1.14 -> net GPIO14
+        J1.15 -> net GPIO22
+        J1.16 -> net GPIO25
+        J1.2 -> net +5V
+        J1.3 -> net GPIO0
+        J1.4 -> net +5V
+        J1.5 -> net GPIO1
+        J1.6 -> net GND
+        J1.7 -> net GPIO2
+        J1.8 -> net GPIO24
+        J1.9 -> net GPIO3
+        R1.1 -> net +3V3
+        R1.2 -> net SDA
+        R2.1 -> net +3V3
+        R2.2 -> net SCL
+        U1.+3V3 -> net +3V3
+        U1.+5V -> net MOD_5V
+        U1.GND -> net GND
+        U1.GPIO0 -> net GPIO0
+        U1.GPIO1 -> net GPIO1
+        U1.GPIO10 -> net SDA
+        U1.GPIO11 -> net SCL
+        U1.GPIO12 -> net CPGM_OUT
+        U1.GPIO13 -> net GPIO13
+        U1.GPIO14 -> net GPIO14
+        U1.GPIO2 -> net GPIO2
+        U1.GPIO22 -> net GPIO22
+        U1.GPIO25 -> net GPIO25
+        U1.GPIO3 -> net GPIO3
+        U1.GPIO4 -> net GPIO4
+        U1.GPIO5 -> net GPIO5
+        U1.RX -> net GPIO23
+        U1.TX -> net GPIO24
+    }
+
+    build tht { variant tht }
+}

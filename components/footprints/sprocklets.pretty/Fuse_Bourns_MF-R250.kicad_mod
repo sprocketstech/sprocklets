@@ -1,0 +1,110 @@
+(footprint "Fuse_Bourns_MF-R250"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Bourns MF-R250 radial PTC, 2.5 A hold, 5.1 mm lead pitch, 0.81 mm leads, body 12.0 x 3.0 mm, 18.3 mm tall (Bourns MF-R datasheet, style 2). 1.2 mm lead stagger is inferred: the datasheet does not dimension it")
+	(tags "PTC resettable fuse polyfuse")
+	(property "Reference" "REF**"
+		(at 2.55 -2.6 0)
+		(layer "F.SilkS")
+		(uuid "521052cf-791a-4230-9ce6-18c7451c7461")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "Fuse_Bourns_MF-R250"
+		(at 2.55 3.8 0)
+		(layer "F.Fab")
+		(uuid "9e29c9d6-b9c6-4e38-8862-6ba597694b03")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(pad "1" thru_hole circle
+		(at 0 0)
+		(size 2.0 2.0)
+		(drill 1.1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "31d22eaf-8811-4ede-89b4-7e5c4b123cff")
+	)
+	(pad "2" thru_hole circle
+		(at 5.1 1.2)
+		(size 2.0 2.0)
+		(drill 1.1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "7c36d856-e6f8-400a-a461-64d849d07c07")
+	)
+	(fp_rect
+		(start -3.45 -0.9)
+		(end 8.55 2.1)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "dc71a909-5f15-461c-951e-c2bec06debd8")
+	)
+	(fp_line
+		(start -3.57 -1.25)
+		(end 8.67 -1.25)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "caa01f6f-9675-41ae-9932-3e959f58aa5d")
+	)
+	(fp_line
+		(start -3.57 2.45)
+		(end 8.67 2.45)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "6b7bebbd-daf3-4f29-999a-030d81ffadb8")
+	)
+	(fp_line
+		(start -3.57 -1.25)
+		(end -3.57 2.45)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "340e7ee0-5670-4f65-bcda-793a75ed38ee")
+	)
+	(fp_line
+		(start 8.67 -1.25)
+		(end 8.67 2.45)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "bcdc6b19-3349-4052-ac9a-ab97a7bc0d0d")
+	)
+	(fp_rect
+		(start -3.95 -1.5)
+		(end 9.05 2.7)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "befab660-ae53-477a-bc8f-7d46f7f77dd6")
+	)
+	(embedded_fonts no)
+)

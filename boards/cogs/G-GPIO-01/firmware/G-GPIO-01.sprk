@@ -1,0 +1,78 @@
+import "sprocklet.sprk";
+
+enum GGPIO01_MODE
+{
+    GGPIO01_MODE_OFF = 0 (description="Not driven, no pull-up");
+    GGPIO01_MODE_INPUT (description="Digital input, no pull-up");
+    GGPIO01_MODE_INPUT_PULLUP (description="Digital input with the internal pull-up");
+    GGPIO01_MODE_OUTPUT (description="Digital output");
+    GGPIO01_MODE_ANALOG (description="Analog input");
+    GGPIO01_MODE_PWM (description="PWM output, IO1 only (IO2 treats it as off)");
+}
+
+// The outputs come before the modes: a host that restores registers in order sets the level before the
+// pin starts to drive.
+<<sprocklet>>
+entity GGPIO01 (device_id = 0xde04, device_version = 0x0001)
+{
+    io1Output: uint8 = 0
+    (
+        friendly="io1_output",
+        description="IO1 output: 0=low, anything else=high; in PWM mode the duty cycle (0=off, 255=fully on)"
+    );
+    io2Output: uint8 = 0
+    (
+        friendly="io2_output",
+        description="IO2 output: 0=low, anything else=high"
+    );
+    io1Mode: GGPIO01_MODE = GGPIO01_MODE_OFF
+    (
+        friendly="io1_mode",
+        description="What IO1 does"
+    );
+    io2Mode: GGPIO01_MODE = GGPIO01_MODE_OFF
+    (
+        friendly="io2_mode",
+        description="What IO2 does"
+    );
+    io1State: uint8 = 0
+    (
+        readonly = true,
+        friendly="io1_state",
+        description="Debounced level of IO1 in the digital input modes, otherwise 0",
+        value_true="High",
+        value_false="Low"
+    );
+    io2State: uint8 = 0
+    (
+        readonly = true,
+        friendly="io2_state",
+        description="Debounced level of IO2 in the digital input modes, otherwise 0",
+        value_true="High",
+        value_false="Low"
+    );
+    io1Count: uint8 = 0
+    (
+        readonly = true,
+        friendly="io1_count",
+        description="Level changes of io1State since the mode was set; wraps from 255 to 0"
+    );
+    io2Count: uint8 = 0
+    (
+        readonly = true,
+        friendly="io2_count",
+        description="Level changes of io2State since the mode was set; wraps from 255 to 0"
+    );
+    io1Analog: uint16 = 0
+    (
+        readonly = true,
+        friendly="io1_analog",
+        description="IO1 voltage in analog mode, 0-1023 relative to +3V3, otherwise 0"
+    );
+    io2Analog: uint16 = 0
+    (
+        readonly = true,
+        friendly="io2_analog",
+        description="IO2 voltage in analog mode, 0-1023 relative to +3V3, otherwise 0"
+    );
+}

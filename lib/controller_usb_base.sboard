@@ -1,0 +1,24 @@
+// Controllers powered from their module's own USB connector: Chain Out only, no PWR In.
+board controller_usb_base {
+    nets {
+        +5V 2A
+        GND 2A
+        +3V3
+        SDA
+        SCL
+        CPGM_OUT
+    }
+
+    components {
+        J2 : cog_out
+    }
+
+    connect {
+        J2.+5V      -> net +5V
+        J2.GND      -> net GND
+        J2.+3V3     -> net +3V3
+        J2.SDA      -> net SDA
+        J2.SCL      -> net SCL
+        J2.CPGM_OUT -> net CPGM_OUT
+    }
+}

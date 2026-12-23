@@ -1,0 +1,19 @@
+component ptc_1a1 {
+    kind fuse
+    // Must match the schematic Value.
+    value PTC-1.1A
+
+    pin 1 A
+    pin 2 B
+
+    variant default {
+        footprint sprocklets:Fuse_Bourns_MF-R110
+        symbol Device:Polyfuse
+        mount tht
+        mfg Bourns
+        mfg_part MF-R110
+        // Mouser PN from the Mouser listing URL (mouser.com/ProductDetail/652-MFR110), 2026-12-18; page itself not opened
+        mouser 652-MFR110
+        desc "PTC RESET FUSE 30V 1.1A HOLD RADIAL"
+    }
+}

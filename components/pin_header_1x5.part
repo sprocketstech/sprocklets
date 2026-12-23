@@ -1,0 +1,23 @@
+component pin_header_1x5 {
+    kind connector
+    // I2C breakout header of G-I2C-01.
+    value 61300511121
+
+    pin 1 1
+    pin 2 2
+    pin 3 3
+    pin 4 4
+    pin 5 5
+
+    variant default {
+        footprint Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical
+        symbol Connector_Generic:Conn_01x05
+        mount tht
+        mfg "Wurth Elektronik"
+        mfg_part 61300511121
+        // Any standard 2.54 mm pin header fits.
+        // TODO: Mouser PN not confirmed; look it up by MFG_PART before ordering.
+        mouser TODO
+        desc "CONN HEADER 5POS 2.54MM STRAIGHT THT"
+    }
+}

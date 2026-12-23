@@ -1,0 +1,12 @@
+component logo {
+    kind graphic
+
+    variant default {
+        footprint sprocklets:sprocklets_logo_small
+        symbol sprocklets:logo
+        mfg Sprockets
+        mfg_part logo
+        mouser "N/A"
+        desc "Sprocklets PCB logo"
+    }
+}

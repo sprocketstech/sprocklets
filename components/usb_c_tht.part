@@ -1,0 +1,35 @@
+// GCT USB4085: USB 2.0 Type-C receptacle, all 16 contacts and the shell through-hole ("Dip Type").
+// Source: GCT drawing USB4085 rev B (28/02/23). VBUS 5 A and GND 6.25 A, each collectively.
+// Fab rules: the 0.40 mm contact holes meet OSH Park's minimums but not PCBWay's (0.5 mm hole, 0.25 mm
+// ring, 0.5 mm hole to hole), and cannot be enlarged at 0.85 mm pitch. See KNOWN_ISSUES.md.
+component usb_c_tht {
+    kind connector
+
+    pin GND_A1 A1
+    pin VBUS_A4 A4
+    pin CC1 A5
+    pin DP_A6 A6
+    pin DN_A7 A7
+    pin SBU1 A8
+    pin VBUS_A9 A9
+    pin GND_A12 A12
+    pin GND_B1 B1
+    pin VBUS_B4 B4
+    pin CC2 B5
+    pin DP_B6 B6
+    pin DN_B7 B7
+    pin SBU2 B8
+    pin VBUS_B9 B9
+    pin GND_B12 B12
+    pin SHIELD SH
+
+    variant default {
+        footprint sprocklets:USB_C_Receptacle_GCT_USB4085
+        symbol Connector:USB_C_Receptacle_USB2.0_16P
+        mount tht
+        mfg GCT
+        mfg_part USB4085-GF-A
+        mouser 640-USB4085-GF-A
+        desc "USB-C RECEPTACLE USB2.0 16P RA THT"
+    }
+}

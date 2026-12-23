@@ -1,0 +1,62 @@
+board C-ESP-12P {
+    include controller_base
+
+    nets {
+        GPIO12
+        GPIO13
+        GPIO14
+        GPIO15
+        GPIO16
+        MOD_5V
+        MOD_RX
+    }
+
+    components {
+        D1 : 1n4001
+        J3 : socket_8
+        J4 : socket_8
+        J5 : pin_header_2x5
+        R2 : 5k1resistor
+        R3 : 5k1resistor
+        R4 : 1kresistor
+        U1 : wemos_d1_mini
+    }
+
+    connect {
+        D1.1 -> net MOD_5V
+        D1.2 -> net +5V
+        J5.1 -> net +3V3
+        J5.10 -> net GPIO16
+        J5.2 -> net +5V
+        J5.3 -> net GPIO14
+        J5.4 -> net +5V
+        J5.5 -> net GPIO12
+        J5.6 -> net GND
+        J5.7 -> net GPIO13
+        J5.8 -> net TX
+        J5.9 -> net GPIO15
+        R2.1 -> net +3V3
+        R2.2 -> net SDA
+        R3.1 -> net +3V3
+        R3.2 -> net SCL
+        R4.1 -> net RX
+        R4.2 -> net MOD_RX
+        U1.+5V -> net MOD_5V
+        U1.A0 -> net ADC
+        U1.D0 -> net GPIO16
+        U1.D1 -> net SCL
+        U1.D2 -> net SDA
+        U1.D3 -> net GPIO0
+        U1.D4 -> net CPGM_OUT
+        U1.D5 -> net GPIO14
+        U1.D6 -> net GPIO12
+        U1.D7 -> net GPIO13
+        U1.D8 -> net GPIO15
+        U1.GND -> net GND
+        U1.RST -> net RST
+        U1.RX -> net MOD_RX
+        U1.TX -> net TX
+    }
+
+    build tht { variant tht }
+}

@@ -1,0 +1,28 @@
+component pi_cable_2x4 {
+    kind connector
+    // Cable from the Raspberry Pi GPIO header (pins 1-8) to C-RPI-01 J1. BOM only: it is not on the PCB.
+    // 254 mm (10 in) 2x4 IDC ribbon, socket to socket, 2.54 mm pitch; wire n joins pin n at both ends.
+    value IDSD-04-D-10.00
+
+    pin 1 1
+    pin 2 2
+    pin 3 3
+    pin 4 4
+    pin 5 5
+    pin 6 6
+    pin 7 7
+    pin 8 8
+
+    variant default {
+        // Footprint unused (on_board no); it names the mating header.
+        footprint Connector_IDC:IDC-Header_2x04_P2.54mm_Vertical
+        symbol Connector_Generic:Conn_02x04_Odd_Even
+        mount tht
+        mfg Samtec
+        mfg_part IDSD-04-D-10.00
+        // TODO: Mouser PN not found. Samtec links Mouser for this part (mouser.com/access/?pn=IDSD-04-D-10.00),
+        // but no Mouser number turned up (2026-12-18). DigiKey: SAM8816-ND.
+        mouser TODO
+        desc "CABLE ASSY IDC 8POS 2X4 SOCKET-SOCKET 254MM"
+    }
+}

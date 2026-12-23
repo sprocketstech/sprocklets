@@ -1,0 +1,19 @@
+component 1n4001 {
+    kind diode
+    value 1N4001
+
+    // Pin numbers follow KiCad Device:D and the DO-41 footprint: 1 = cathode (band)
+    pin 1 K
+    pin 2 A
+
+    variant default {
+        footprint Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal
+        symbol Device:D
+        mount tht
+        mfg Vishay
+        mfg_part "1N4001-E3/54"
+        // Mouser PN follows the series pattern; confirm on mouser.com
+        mouser "625-1N4001-E3/54"
+        desc "DIODE GP 50V 1A DO-41"
+    }
+}
