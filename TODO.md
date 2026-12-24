@@ -74,8 +74,8 @@ Legacy KiCad under `../old/sprocklets/circuits/` (read-only). New names use `G-`
 
 | Legacy | Notes |
 |--------|-------|
-| `dev/V-COG-P1` | ISP fixture — convert only if still needed |
-| `dev/V-COG-P2` | MISO tap fixture |
+| `dev/V-COG-P1` | ISP fixture: done, `boards/dev/V-COG-P1` |
+| `dev/V-COG-P2` | MISO tap fixture: done, `boards/dev/V-COG-P2` |
 
 ## Thermocouple cog (`G-TCL-KT`)
 

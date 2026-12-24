@@ -216,7 +216,8 @@ sprocklets/
 │   ├── cogs/                # G-* boards (*.sboard + firmware/)
 │   ├── structure/           # S-* boards
 │   ├── controllers/         # C-* boards
-│   └── power/               # P-* boards
+│   ├── power/               # P-* boards
+│   └── dev/                 # V-* cog ISP programmer adapters (KiCad only)
 ├── firmware/                # shared libs, sprkc templates, SDK output
 ├── tools/
 │   ├── sboardc/             # hardware DSL → KiCad

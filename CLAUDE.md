@@ -97,6 +97,7 @@ connects (`extract.go`, `loadPreservedConnectivity`).
 | `templates/kicad/sprocklet-<n>su/` | KiCad project templates, 2–12 su long: J1/J2, `+3V3` and `+5V` rails, GND zones, logo, outline. Their `.kicad_dru` and net classes come from `sboardc fab` |
 | `lib/*.sboard` | Base fragments: `cog_base`, `controller_base`, `controller_usb_base`, `power_base`, `structure_passthrough`, `structure_terminator`. Changes affect every board |
 | `boards/{cogs,controllers,power,structure}/<NAME>/` | Board folder: tht `.kicad_sch`/`.kicad_pcb`, `.sboard`, `smt_*/` variants |
+| `boards/dev/<V-*>/` | Cog ISP programmer adapters `V-COG-P1`, `V-COG-P2` (spec `isp-programming.md`): plain KiCad projects, no `.sboard`, not built by `sboardc` and not on the website. `sboardc fab` and `check-drc` cover them |
 | `boards/cogs/<G-*>/firmware/` | `<G-*>.sprk`, `platformio.ini`, `src/`, `test/` |
 | `firmware/lib/{definitions,templates}/` | Shared sprk (`sprocklet.sprk`, `sprocklet_switch.sprk`) and sprkc templates |
 | `firmware/common/libraries/` | `sprocklet` runtime (editable); `SprockletCore`: `main()`, `millis()` on Timer0, `analogRead()`, `random()` (no Arduino core: don't add `framework = arduino`); `SprockletWire`, our I2C target driver for the USI (its register writes follow the ATtiny85 datasheet step by step: test any change on a real bus); SprockletMocks. No GPL or LGPL code here or in the cogs: firmware is MIT |
@@ -144,7 +145,7 @@ same rotation (270°), so their pad rows run the same way.
 
 **ATtiny85 fixed mux:** PB5=`CPGM`/RESET (In 6) · PB0=`SDA`/MOSI (In 3) · PB2=`SCL`/SCK (In 4) ·
 PB1=`CPGM_OUT`/MISO (**Out 6**). VCC is `+3V3` (In 5), decoupled by `cog_base` C1 (100 nF, next to the pins). ISP needs **both** connectors, and the
-programmer supplies 3.3 V target VCC.
+programmer supplies target VCC on In 5: 3.3 V, or 5 V with the cog off the chain and no 3.3 V device wired to it.
 
 **Bus:** I2C 100 kHz, 7-bit; pull-ups (5.1 kΩ to `+3V3`) only on the controller. Unaddressed cog
 = `0x0A` (not `0x00`, the I2C general call, nor `0x77`, where common sensors sit); assigned `0x10 + position` in plug order, up to `0x76`, skipping addresses reserved in the host for other devices; reg `0xff` = set/read address (outside the register file, so registers are `0x00`–`0xfe`); registers are
@@ -338,7 +339,8 @@ npm run sync:check && npm run build && npm run check-links
 | `G-I2C-01` | In `boards/cogs/`. 2 su × 2 su (25.4 × 25.4 mm), no mounting holes, ERC 0 errors, passes `check-drc` and schematic parity. J4 (Qwiic) at the top edge, J3 (pin header) along the bottom edge. No `GND` vias. Mouser numbers in `pin_header_*.part` and `qwiic.part` are TODO. Not built or bench-tested |
 | `G-GPIO-01` | Firmware, schematic, layout and host support are done (spec `drivers.md`). 3 su × 2 su, no vias. ERC 0 errors, passes `check-drc` and schematic parity. J3 is at the top edge, U1, R1 and R2 below it, R10 in the bottom row; IO2, PB3 and PB4 run on the back. Narrowest `GND` neck about 2.5 mm, on the back: keep the 1.34 mm minimum when editing. Not built or bench-tested. Delta: J3 `terminal_4` (1 `GND`, 2 `+3V3`, 3 `IO1`, 4 `IO2`; never `+5V`), R1 between `MCU_PB4` and `IO1`, R2 between `MCU_PB3` and `IO2` (220 Ω). `3.3V MAX` is on both silkscreens. PWM on `IO1` only, by decision. `OCR1A` must stay 0: Timer1 holds `CPGM_OUT` high through OC1A |
 | `G-DHT-01` | Firmware, schematic, layout and host support are done (spec `sensors.md`). 4 su × 2 su, no vias. ERC 0 errors, passes `check-drc` and schematic parity. Delta: U2 `dht22` (soldered in; a DHT11 fits too) and J3 `pin_header_1x3` for a 3-pin module share `MCU_PB3`, so only one may be fitted; R1 pull-up, C2. J3 at the top edge, U2 at the bottom one; the data line and the `+3V3` feed to U2 run on the back. Narrowest `GND` neck 2.1 mm front, 3 mm back. Timer1 is a free-running 1 µs clock and must not drive PB1 (`CPGM_OUT`). Not built or bench-tested |
-| Fab rules on PCBs | `check-drc` fails 1 of 16 PCBs: P-USB-CP, only for the 32 J2 contact errors the spec allows (order from OSH Park) |
+| `V-COG-P1`, `V-COG-P2` | In `boards/dev/`. P1 2 su, P2 1 su, no mounting holes, ERC clean, pass `check-drc` and schematic parity. P1's target supply net is `+5VD` (ISP header pin 2 to socket pin 5), by decision. Not built or bench-tested |
+| Fab rules on PCBs | `check-drc` fails 1 of 18 PCBs: P-USB-CP, only for the 32 J2 contact errors the spec allows (order from OSH Park) |
 
 Known electrical and firmware issues (point them out, don't fix unless asked) are tracked in `KNOWN_ISSUES.md`.
 Keep it current: remove an entry when it's fixed, and add new findings there.
