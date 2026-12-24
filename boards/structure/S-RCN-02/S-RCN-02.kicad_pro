@@ -39,7 +39,7 @@
   },
   "boards": [],
   "meta": {
-    "filename": "S-CRN-02.kicad_pro",
+    "filename": "S-RCN-02.kicad_pro",
     "version": 3
   },
   "net_settings": {
@@ -128,8 +128,8 @@
     "subpart_id_separator": 0,
     "top_level_sheets": [
       {
-        "filename": "S-CRN-02.kicad_sch",
-        "name": "S-CRN-02",
+        "filename": "S-RCN-02.kicad_sch",
+        "name": "S-RCN-02",
         "uuid": "b8d1ccf1-9434-48e8-8eb2-a722e0f8fc2d"
       }
     ]
@@ -137,7 +137,7 @@
   "sheets": [
     [
       "b8d1ccf1-9434-48e8-8eb2-a722e0f8fc2d",
-      "S-CRN-02"
+      "S-RCN-02"
     ]
   ],
   "text_variables": {}

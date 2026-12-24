@@ -2,7 +2,7 @@
 
 From the schematic review on 2026-11-28 (`kicad-cli` netlist export + ERC on every tht schematic).
 Fixed in that pass, and so not listed here: blank power-symbol Values that shorted all rails together
-(P-PGM-FT, P-USB-CP, S-CRN-01/02, S-TRM-01/02); the stale 6-pin, reversed J1 symbol on both power
+(P-PGM-FT, P-USB-CP, S-RCN-01/02, S-TRM-01/02); the stale 6-pin, reversed J1 symbol on both power
 boards (now the 8-pin library symbol, pin 1↔1); the P-PGM-FT FTDI header wiring; the C-ESP-12 I2C
 pull-ups (now 5.1 kΩ); the unwired G-LED-WS base circuit.
 

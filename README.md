@@ -96,7 +96,7 @@ Generates `sprocklets.h`, `switch.h`, and `G-*.h` register/enum defines for cont
 | Prefix | Role | Example |
 |--------|------|---------|
 | **`G-`** | Cog — chain MCU board (drivers and sensors) | `G-LED-5V` |
-| **`S-`** | Structure — bus passthrough, no MCU | `S-CRN` |
+| **`S-`** | Structure — bus passthrough, no MCU | `S-RCN`, `S-LCN` |
 | **`C-`** | Controller | `C-ESP-12` |
 | **`P-`** | Power | `P-USB-CP` |
 

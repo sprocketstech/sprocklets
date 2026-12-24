@@ -1,5 +1,5 @@
-board S-CRN-01 {
-    form 1su_wtiny
+board S-RCN-02 {
+    form 2su_wtiny
     include structure_passthrough
 
     components {

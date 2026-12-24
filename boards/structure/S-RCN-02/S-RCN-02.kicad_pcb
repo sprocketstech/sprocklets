@@ -152,7 +152,7 @@
 		)
 		(path "/00000000-0000-0000-0000-000060a56dee")
 		(sheetname "/")
-		(sheetfile "S-CRN-02.kicad_sch")
+		(sheetfile "S-RCN-02.kicad_sch")
 		(attr exclude_from_pos_files)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
@@ -251,7 +251,7 @@
 		)
 		(path "/00000000-0000-0000-0000-000060a55bf7")
 		(sheetname "/")
-		(sheetfile "S-CRN-02.kicad_sch")
+		(sheetfile "S-RCN-02.kicad_sch")
 		(attr board_only exclude_from_pos_files allow_missing_courtyard)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_poly
@@ -586,7 +586,7 @@
 		)
 		(path "/00000000-0000-0000-0000-00005eac534f")
 		(sheetname "/")
-		(sheetfile "S-CRN-02.kicad_sch")
+		(sheetfile "S-RCN-02.kicad_sch")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -869,7 +869,7 @@
 		)
 		(path "/00000000-0000-0000-0000-000060a57314")
 		(sheetname "/")
-		(sheetfile "S-CRN-02.kicad_sch")
+		(sheetfile "S-RCN-02.kicad_sch")
 		(attr exclude_from_pos_files)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
@@ -1033,7 +1033,7 @@
 		)
 		(path "/00000000-0000-0000-0000-00005eac4c42")
 		(sheetname "/")
-		(sheetfile "S-CRN-02.kicad_sch")
+		(sheetfile "S-RCN-02.kicad_sch")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -1464,15 +1464,16 @@
 			)
 		)
 	)
-	(gr_text "S-CRN-02"
-		(at 45.9 50.8 90)
-		(layer "F.SilkS")
+	(gr_text "S-RCN-02 v1"
+		(at 45.9 50.799999 270)
+		(layer "B.SilkS")
 		(uuid "d3f379ed-27a3-49b9-9147-c1f41068017b")
 		(effects
 			(font
 				(size 1 1)
 				(thickness 0.15)
 			)
+			(justify mirror)
 		)
 	)
 	(gr_text "prockets"
