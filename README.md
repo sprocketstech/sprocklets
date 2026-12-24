@@ -73,6 +73,15 @@ kicad boards/cogs/G-LED-5V/G-LED-5V.kicad_pro
 ./scripts/flash-firmware.ps1 G-LED-5V      # Windows / PowerShell
 ```
 
+CI builds the firmware of every cog on each push. To publish it as a GitHub release, push a tag:
+
+```bash
+git tag firmware-v1 && git push origin firmware-v1
+```
+
+The website's chain builder links to the files of the latest release. If you make a release of anything else, pass
+`--latest=false`, or those links break.
+
 Set `AVRDUDE_PORT` or `UPLOAD_PORT` for your USBasp. Use `--skip-fuses` if fuses are already programmed.
 
 ```bash

@@ -13,9 +13,8 @@ component pin_header_1x3 {
         mount tht
         mfg "Wurth Elektronik"
         mfg_part 61300311121
-        // Any standard 2.54 mm pin header fits.
-        // TODO: Mouser PN not confirmed; look it up by MFG_PART before ordering.
-        mouser TODO
-        desc "CONN HEADER 3POS 2.54MM STRAIGHT THT"
+        // Any standard 2.54 mm pin header fits, also cut from a strip. The part number is only an example.
+        mouser 710-61300311121
+        desc "PIN HEADER 1X3 2.54MM STRAIGHT THT, ANY BRAND FITS"
     }
 }

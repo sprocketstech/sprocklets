@@ -20,9 +20,7 @@ component pi_cable_2x4 {
         mount tht
         mfg Samtec
         mfg_part IDSD-04-D-10.00
-        // TODO: Mouser PN not found. Samtec links Mouser for this part (mouser.com/access/?pn=IDSD-04-D-10.00),
-        // but no Mouser number turned up (2026-12-18). DigiKey: SAM8816-ND.
-        mouser TODO
+        mouser 200-IDSD04D10.00
         desc "CABLE ASSY IDC 8POS 2X4 SOCKET-SOCKET 254MM"
     }
 }

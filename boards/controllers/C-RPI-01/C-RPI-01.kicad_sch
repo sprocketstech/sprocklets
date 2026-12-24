@@ -3026,7 +3026,7 @@
 				)
 			)
 		)
-		(property "MOUSER_PN" "TODO"
+		(property "MOUSER_PN" "200-IDSD04D10.00"
 			(at 101.6 119.38 0)
 			(hide yes)
 			(show_name no)

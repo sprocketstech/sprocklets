@@ -5521,7 +5521,7 @@
 				)
 			)
 		)
-		(property "MOUSER_PN" "TODO"
+		(property "MOUSER_PN" "N/A"
 			(at 241.3 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -5532,7 +5532,7 @@
 				)
 			)
 		)
-		(property "DESC" "CONN HEADER 16POS 2.54MM 2 ROW STRAIGHT THT"
+		(property "DESC" "PIN HEADER 2X8 2.54MM STRAIGHT THT, ANY BRAND FITS"
 			(at 241.3 139.7 0)
 			(hide yes)
 			(show_name no)

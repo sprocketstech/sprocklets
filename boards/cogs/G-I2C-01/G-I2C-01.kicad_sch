@@ -2698,7 +2698,7 @@
 				)
 			)
 		)
-		(property "MOUSER_PN" "TODO"
+		(property "MOUSER_PN" "306-SM04BSRSSTBLFSN"
 			(at 139.7 81.28 0)
 			(hide yes)
 			(show_name no)
@@ -3680,7 +3680,7 @@
 				)
 			)
 		)
-		(property "MOUSER_PN" "TODO"
+		(property "MOUSER_PN" "N/A"
 			(at 139.7 45.72 0)
 			(hide yes)
 			(show_name no)
@@ -3691,7 +3691,7 @@
 				)
 			)
 		)
-		(property "DESC" "CONN HEADER 5POS 2.54MM STRAIGHT THT"
+		(property "DESC" "PIN HEADER 1X5 2.54MM STRAIGHT THT, ANY BRAND FITS"
 			(at 139.7 45.72 0)
 			(hide yes)
 			(show_name no)

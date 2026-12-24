@@ -28,7 +28,7 @@ component esp32_h2_zero {
         mfg Waveshare
         // Waveshare SKU 32260 (pre-soldered headers); SKU 32261 is the same board without headers
         mfg_part ESP32-H2-Zero-M
-        // TODO: no Mouser listing found; sold by Waveshare and Amazon
+        // Not sold by Mouser; sold by Waveshare and Amazon
         mouser "N/A"
         desc "ESP32-H2 MODULE USB-C, WITH HEADERS"
     }

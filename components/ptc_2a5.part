@@ -12,8 +12,7 @@ component ptc_2a5 {
         mount tht
         mfg Bourns
         mfg_part MF-R250
-        // TODO: Mouser PN not confirmed
-        mouser TODO
+        mouser 652-MFR250
         desc "PTC RESET FUSE 30V 2.5A HOLD RADIAL"
     }
 }

@@ -16,8 +16,7 @@ component qwiic {
         mount smd
         mfg JST
         mfg_part "SM04B-SRSS-TB(LF)(SN)"
-        // TODO: Mouser PN not confirmed; look it up by MFG_PART before ordering.
-        mouser TODO
+        mouser 306-SM04BSRSSTBLFSN
         desc "CONN HEADER JST SH 4POS 1MM RA SMD"
     }
 }

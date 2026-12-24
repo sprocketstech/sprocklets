@@ -5181,7 +5181,7 @@
 				)
 			)
 		)
-		(property "MOUSER_PN" "TODO"
+		(property "MOUSER_PN" "N/A"
 			(at 63.5 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -5334,7 +5334,7 @@
 				)
 			)
 		)
-		(property "MOUSER_PN" "TODO"
+		(property "MOUSER_PN" "710-61300311121"
 			(at 111.76 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -5367,7 +5367,7 @@
 				)
 			)
 		)
-		(property "DESC" "CONN HEADER 3POS 2.54MM STRAIGHT THT"
+		(property "DESC" "PIN HEADER 1X3 2.54MM STRAIGHT THT, ANY BRAND FITS"
 			(at 111.76 38.1 0)
 			(hide yes)
 			(show_name no)

@@ -21,4 +21,4 @@ These files come from others and keep their own licence:
 **Compiled cog firmware** contains our MIT code and parts of two libraries that come with the AVR compiler: avr-libc
 (modified BSD licence) and libgcc (GPL with the GCC Runtime Library Exception, which allows any use in compiled
 programs). G-LED-5V also contains `candleEffect.h` above. Anyone who distributes compiled firmware, or a cog with the
-firmware on it, must include the MIT and [avr-libc](https://github.com/avrdudes/avr-libc/blob/main/LICENSE) notices.
+firmware on it, must include the MIT and [avr-libc](LICENSES/avr-libc.txt) notices. `scripts/package-firmware` adds them.

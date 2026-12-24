@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Collect the built firmware of every cog for a release: <out>/<BOARD>.hex and the licences that must go with it.
+# Run scripts/build-firmware for each cog first. CI runs this on a firmware-v* tag (.github/workflows/ci.yml).
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=lib/board-firmware.sh
+source "$SCRIPT_DIR/lib/board-firmware.sh"
+
+ROOT="$(board_firmware_root)"
+OUT="${1:?Usage: scripts/package-firmware <output-folder>}"
+mkdir -p "$OUT"
+
+for ini in "$ROOT"/boards/cogs/*/firmware/platformio.ini; do
+  board="$(basename "$(dirname "$(dirname "$ini")")")"
+  hex="$(firmware_hex_path "$board")"
+  [[ -f "$hex" ]] || { echo "error: missing $hex (run scripts/build-firmware $board first)" >&2; exit 1; }
+  cp "$hex" "$OUT/$board.hex"
+done
+
+# LICENSE.md: anyone who distributes compiled firmware must include these notices
+{
+  echo "The firmware of the Sprocklets cogs is under the MIT licence:"
+  echo
+  cat "$ROOT/LICENSES/MIT.txt"
+  echo
+  echo "G-LED-5V.hex also contains candleEffect.h, Copyright 2017 Mikey Sklar for Adafruit Industries, modified,"
+  echo "under the same MIT licence terms."
+  echo
+  echo "All files contain parts of avr-libc:"
+  echo
+  cat "$ROOT/LICENSES/avr-libc.txt"
+} >"$OUT/LICENSES.txt"
+ls -l "$OUT"

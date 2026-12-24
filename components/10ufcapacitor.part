@@ -14,8 +14,7 @@ component 10ufcapacitor {
         mount smd
         mfg Murata
         mfg_part GRM21BR61E106KA73L
-        // TODO: look up the Mouser PN (not confirmed)
-        mouser "TODO"
+        mouser 81-GRM21BR61E106KA3L
         desc "CAP CER 10UF 25V X5R 0805"
     }
 

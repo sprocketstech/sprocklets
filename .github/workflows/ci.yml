@@ -52,3 +52,28 @@ jobs:
       - run: bash ./scripts/build-firmware G-LED-WS
       - run: bash ./scripts/build-firmware G-GPIO-01
       - run: bash ./scripts/build-firmware G-DHT-01
+      - run: bash ./scripts/package-firmware dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: dist
+
+  # Only a firmware-v* tag publishes. The website's chain builder links to releases/latest/download/<BOARD>.hex.
+  release-firmware:
+    name: Publish the cog firmware
+    if: startsWith(github.ref, 'refs/tags/firmware-v')
+    needs: [tools, firmware]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: firmware
+          path: dist
+      - run: >
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --latest --title "Cog firmware ${GITHUB_REF_NAME#firmware-}"
+          --notes "Compiled firmware for the ATtiny85 of each cog. To flash it: https://sprocklets.sprockets.tech/getting-started#3-flash-the-cogs"

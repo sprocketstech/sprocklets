@@ -3589,7 +3589,7 @@
 				)
 			)
 		)
-		(property "MOUSER_PN" "TODO"
+		(property "MOUSER_PN" "81-GRM21BR61E106KA3L"
 			(at 73.66 72.39 0)
 			(hide yes)
 			(show_name no)
@@ -3736,7 +3736,7 @@
 				)
 			)
 		)
-		(property "MOUSER_PN" "TODO"
+		(property "MOUSER_PN" "81-GRM21BR61E106KA3L"
 			(at 115.57 64.77 0)
 			(hide yes)
 			(show_name no)

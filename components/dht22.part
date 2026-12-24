@@ -15,8 +15,8 @@ component dht22 {
         mount tht
         mfg Aosong
         mfg_part DHT22
-        // TODO: Mouser PN not confirmed; look it up by MFG_PART before ordering.
-        mouser TODO
+        // Not sold by Mouser
+        mouser "N/A"
         desc "SENSOR TEMP HUMIDITY 1-WIRE 4SIP THT"
     }
 }

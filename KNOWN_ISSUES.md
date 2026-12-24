@@ -55,7 +55,7 @@ The controller firmware (`../esphome-sprocklets`) was reviewed and largely rewri
 |-------|-------|
 | `sboardc` part matching | A value with no catalog part is matched by footprint alone: P-PGM-FT C1/C2 at 4.7 µF became 10 µF and 100 nF (2026-12-16). It should be an error. P-PGM-FT now uses 10 µF for both, as the spec's parts list asks; the AP2115 datasheet only names 4.7 µF, so check output stability at the bench |
 | P-USB-CP | Pre-fuse rail renamed `VBUS` and post-fuse `+5VP` renamed `+5V`, so the Out net matches the spec name and `power_base` |
-| `dht22.part`, `pin_header_1x3.part` | Mouser numbers are TODO. Check the G-DHT-01 layout 1:1 against a real sensor: the outline is KiCad's AM2302 footprint |
+| `dht22.part` | Check the G-DHT-01 layout 1:1 against a real sensor: the outline is KiCad's AM2302 footprint |
 | `dip8_socket.part` | Mouser number came from a search result, not the live product page: confirm before ordering |
 | `terminal_2.part` | Mouser number `651-1776275-2` has a different prefix from the 4- and 5-way parts (`571-`). 1776275 is a TE Connectivity part, so `571-` is probably right: confirm before ordering |
 | G-LED-5V | `terminal_4.part` pin names (1 LED+, 2 LED−, 3 SW1, 4 SW2) don't match the wiring (1 GND, 2 SW, 3 +5V, 4 LED−), so the `.sboard` reads `J3.LED+ -> net GND` (`G-LED-5V.sboard:19-22`). The circuit is right; rename the part pins |

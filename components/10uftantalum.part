@@ -14,8 +14,7 @@ component 10uftantalum {
         mount tht
         mfg KEMET
         mfg_part T350E106K016AT
-        // TODO: look up the Mouser PN (not confirmed)
-        mouser "TODO"
+        mouser 80-T350E106K016AT
         desc "CAP TANT 10UF 16V 10% RADIAL"
     }
 }
