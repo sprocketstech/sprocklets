@@ -67,6 +67,7 @@ Legacy KiCad under `../old/sprocklets/circuits/` (read-only). New names use `G-`
 | `S-RCN-01` | `structure/S-CRN-01` | done |
 | `S-RCN-02` | `structure/S-CRN-02` | done |
 | `S-LCN-01` | none (new) | done |
+| `S-LCN-02` | none (new) | done |
 | `S-SPC-02` | `structure/S-SPC-01` | done |
 | `S-TRM-01` | `structure/S-TRM-01` | done |
 | `S-TRM-02` | `structure/S-TRM-02` | done |
