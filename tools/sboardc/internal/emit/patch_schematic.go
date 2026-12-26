@@ -3,6 +3,7 @@ package emit
 import (
 	"crypto/sha1"
 	"fmt"
+	"maps"
 	"os"
 	"regexp"
 	"strings"
@@ -96,17 +97,57 @@ func patchSymbols(src string, prog *resolve.Program, variant string) string {
 			}
 			vf := variantFields(part, variant)
 			block = setProperty(block, "Footprint", vf["footprint"])
-			if part.Value != "" {
+			if v := vf["value"]; v != "" { // a variant may name a different part, e.g. AZ1117C for LM1086
+				block = setProperty(block, "Value", v)
+			} else if part.Value != "" {
 				block = setProperty(block, "Value", part.Value)
 			}
 			block = applyBOMFields(block, vf)
-			if sym := strings.TrimSpace(vf["symbol"]); sym != "" {
+			if sym := strings.TrimSpace(vf["symbol"]); sym != "" && symbolFits(src, block, sym) {
 				block = setLibID(block, sym)
 			}
 			return block
 		}
 		return block
 	})
+}
+
+var (
+	libIDRe  = regexp.MustCompile(`\(lib_id\s+"([^"]*)"\)`)
+	symPinRe = regexp.MustCompile(`\(pin\s+\w+\s+\w+\s+\(at\s+(\S+)\s+(\S+)[^)]*\)[\s\S]*?\(number\s+"([^"]*)"`)
+)
+
+// symbolFits reports whether the placed symbol can be swapped for sym without
+// moving a pin off its wire: sym must be embedded in the schematic and have the
+// same pins in the same places. Otherwise the symbol stays as drawn; only its
+// value, footprint and BOM fields change.
+func symbolFits(src, block, sym string) bool {
+	m := libIDRe.FindStringSubmatch(block)
+	if m == nil {
+		return false
+	}
+	if m[1] == sym {
+		return true
+	}
+	drawn, repl := embeddedPins(src, m[1]), embeddedPins(src, sym)
+	return len(drawn) > 0 && maps.Equal(drawn, repl)
+}
+
+// embeddedPins maps pin number to position for a symbol in lib_symbols.
+func embeddedPins(src, libID string) map[string]string {
+	pins := map[string]string{}
+	start := strings.Index(src, `(symbol "`+libID+`"`)
+	if start < 0 {
+		return pins
+	}
+	end := findMatchingParen(src, start)
+	if end < 0 {
+		return pins
+	}
+	for _, m := range symPinRe.FindAllStringSubmatch(src[start:end], -1) {
+		pins[m[3]] = m[1] + " " + m[2]
+	}
+	return pins
 }
 
 func patchBOMFields(src string, prog *resolve.Program, variant string) string {

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"sprockets.tech/sprocklets/sprkc/internal/build"
 	"sprockets.tech/sprocklets/sprkc/internal/codegen"
@@ -186,8 +187,23 @@ func syncHostCmd(args []string) {
 	if err != nil {
 		fail(err)
 	}
-	if mapsDir := hostsync.MapsDirOf(hostDir); mapsDir != "" {
-		syncMaps(repoRoot, mapsDir, *check, *force, fail)
+	skip, err := sdk.Unpublished(repoRoot)
+	if err != nil {
+		fail(err)
+	}
+	mapsDir := hostsync.MapsDirOf(hostDir)
+	for board := range skip {
+		left, _ := filepath.Glob(filepath.Join(hostDir, "components", "*", board+".v*.h"))
+		if mapsDir != "" {
+			left, _ = filepath.Glob(filepath.Join(mapsDir, board+".v*.json"))
+		}
+		if len(left) > 0 {
+			fail(fmt.Errorf("%s is unpublished in its .sboard, but the integration has %s: remove it there, or publish the board",
+				board, strings.Join(left, ", ")))
+		}
+	}
+	if mapsDir != "" {
+		syncMaps(repoRoot, mapsDir, skip, *check, *force, fail)
 		return
 	}
 	// From the .sprk files, not from the committed headers, which may be old.
@@ -196,7 +212,7 @@ func syncHostCmd(args []string) {
 		fail(err)
 	}
 	defer os.RemoveAll(sdkDir)
-	if err := sdk.Generate(sdk.Config{RepoRoot: repoRoot, OutDir: sdkDir}); err != nil {
+	if err := sdk.Generate(sdk.Config{RepoRoot: repoRoot, OutDir: sdkDir, Skip: skip}); err != nil {
 		fail(err)
 	}
 	// Written by hand, so Generate doesn't make it.
@@ -232,13 +248,13 @@ func syncHostCmd(args []string) {
 }
 
 // syncMaps brings the JSON register maps of an integration such as sprocklet_pi up to date.
-func syncMaps(repoRoot, mapsDir string, check, force bool, fail func(error)) {
+func syncMaps(repoRoot, mapsDir string, skip map[string]bool, check, force bool, fail func(error)) {
 	jsonDir, err := os.MkdirTemp("", "sprkljson")
 	if err != nil {
 		fail(err)
 	}
 	defer os.RemoveAll(jsonDir)
-	if err := sdk.GenerateJSON(sdk.Config{RepoRoot: repoRoot, OutDir: jsonDir}); err != nil {
+	if err := sdk.GenerateJSON(sdk.Config{RepoRoot: repoRoot, OutDir: jsonDir, Skip: skip}); err != nil {
 		fail(err)
 	}
 	res, err := hostsync.SyncMaps(hostsync.MapsConfig{JSONDir: jsonDir, MapsDir: mapsDir, Check: check, Force: force})

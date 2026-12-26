@@ -1,0 +1,41 @@
+// Ai-Thinker ESP-12F: bare ESP8266 module of C-ESP-12F, soldered flat (castellated edges). No USB, no regulator.
+// Pinout: Ai-Thinker ESP-12F manual table 3. To boot from flash it needs GPIO15 low, GPIO0 and GPIO2 high
+// (table 4), and EN high. ADC takes 0-1 V. Pins 9-14 are the module's own flash bus: leave them open.
+component esp_12f {
+    kind mcu
+    value ESP-12F
+
+    pin RST 1
+    pin ADC 2
+    pin EN 3
+    pin GPIO16 4
+    pin GPIO14 5
+    pin GPIO12 6
+    pin GPIO13 7
+    pin +3V3 8
+    pin CS0 9
+    pin MISO 10
+    pin GPIO9 11
+    pin GPIO10 12
+    pin MOSI 13
+    pin SCLK 14
+    pin GND 15
+    pin GPIO15 16
+    pin GPIO2 17
+    pin GPIO0 18
+    pin GPIO4 19
+    pin GPIO5 20
+    pin RX 21
+    pin TX 22
+
+    variant default {
+        footprint RF_Module:ESP-12E
+        symbol RF_Module:ESP-12F
+        mount smd
+        mfg "Ai-Thinker"
+        mfg_part ESP-12F
+        // TODO: Mouser PN not looked up yet
+        mouser TODO
+        desc "ESP8266 WIFI MODULE 4MB SMD-22"
+    }
+}

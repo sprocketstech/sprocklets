@@ -20,4 +20,5 @@ board G-I2C-01 {
     }
 
     build tht { variant tht }
+    build smt_0402 { variant tht omit J3 unpublished }
 }

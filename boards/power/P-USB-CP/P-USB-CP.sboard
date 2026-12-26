@@ -49,4 +49,5 @@ board P-USB-CP {
     }
 
     build tht { variant tht }
+    build smt_0402 { variant smt_0402 unpublished }
 }

@@ -29,4 +29,15 @@ component attiny85 {
         mouser 556-ATTINY85-20PU
         desc "MCU 8-bit AVR 8K DIP-8"
     }
+
+    variant smt_0402 {
+        // SOIC-8 has the pinout of the DIP-8. The QFN-20 (ATTINY85-20MU) is smaller but numbered differently.
+        footprint Package_SO:SOIC-8_5.3x5.3mm_P1.27mm
+        symbol MCU_Microchip_ATtiny:ATtiny85-20S
+        mount smd
+        mfg Microchip
+        mfg_part ATTINY85-20SU
+        mouser 556-ATTINY85-20SU
+        desc "MCU 8-bit AVR 8K SOIC-8"
+    }
 }

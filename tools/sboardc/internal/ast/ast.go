@@ -94,4 +94,6 @@ type BuildStmt struct {
 	Name    string
 	Variant string
 	Omit    []string // designators left unpopulated in this build
+	// Unpublished keeps this build out of the website and the host integrations. sboardc only stores it.
+	Unpublished bool
 }

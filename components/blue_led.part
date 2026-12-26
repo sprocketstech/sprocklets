@@ -23,4 +23,16 @@ component blue_led {
         mouser 859-LTL-4231
         desc "LED BLUE 5MM ROUND THT"
     }
+
+    variant smt_0402 {
+        package "0402"
+        footprint LED_SMD:LED_0402_1005Metric
+        symbol Device:LED
+        mount smd
+        mfg Lite-On
+        mfg_part LTST-C281TBKT-5A
+        // TODO: Mouser PN not looked up yet
+        mouser TODO
+        desc "LED BLUE CLEAR 0402 SMD"
+    }
 }

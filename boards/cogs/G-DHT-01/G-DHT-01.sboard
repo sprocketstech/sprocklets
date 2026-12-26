@@ -26,4 +26,5 @@ board G-DHT-01 {
     firmware sprk "firmware/G-DHT-01.sprk"
 
     build tht { variant tht }
+    build smt_0402 { variant smt_0402 omit J3 J4 U2 unpublished }
 }

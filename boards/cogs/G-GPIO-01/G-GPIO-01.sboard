@@ -28,4 +28,5 @@ board G-GPIO-01 {
     firmware sprk "firmware/G-GPIO-01.sprk"
 
     build tht { variant tht }
+    build smt_0402 { variant smt_0402 omit J4 unpublished }
 }

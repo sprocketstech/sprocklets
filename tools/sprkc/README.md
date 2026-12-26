@@ -73,6 +73,8 @@ it too. It refuses to replace a header whose registers changed under the same `d
 version that was never on a cog. `-check` writes nothing and exits 1 if anything is out of date, or if a version
 has no register map in the integration.
 
+It leaves out cogs whose builds are all marked `unpublished` in their `.sboard`, and stops if the integration still has one.
+
 ## Tests
 
 ```bash

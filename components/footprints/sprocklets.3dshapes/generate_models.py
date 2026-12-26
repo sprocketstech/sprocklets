@@ -101,8 +101,23 @@ def zero_module():
     )
 
 
+def h2_mini():
+    """Espressif ESP32-H2-MINI-1: 13.2 x 16.6 x 2.4 mm (data sheet). Origin and outline as its footprint, antenna at +Y."""
+    pcb = block(-6.6, 6.6, -5.6, 11, 0, 0.8)
+    shield = block(-6.0, 6.0, -5.0, 5.4, 0.8, 2.4)
+    antenna = block(-5.6, 5.6, 6.4, 10.2, 0.8, 0.84)
+    save("ESP32-H2-MINI-1", ("pcb", BLACK, pcb), ("shield", METAL, shield), ("antenna", GOLD, antenna))
+
+
+def sot_883():
+    """Diodes Inc. X2-DFN1006-3: 1.0 x 0.6 x 0.4 mm (MMBT2222ALP4 data sheet)."""
+    save("SOT-883", ("body", BLACK, block(-0.5, 0.5, -0.3, 0.3, 0, 0.4)))
+
+
 if __name__ == "__main__":
     for ways in (2, 4, 5):
         terminal(ways)
     ptc()
     zero_module()
+    h2_mini()
+    sot_883()

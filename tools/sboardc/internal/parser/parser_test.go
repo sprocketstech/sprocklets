@@ -108,3 +108,22 @@ func TestParseBuildOmit(t *testing.T) {
 		t.Fatal("expected error for empty omit")
 	}
 }
+
+func TestParseBuildUnpublished(t *testing.T) {
+	src := `board C-X {
+    build tht { variant tht }
+    build smd { variant smt_0402 unpublished }
+    build usb { variant tht omit J1 unpublished }
+}`
+	f, err := parser.Parse("test.sboard", src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := f.Board.Builds
+	if b[0].Unpublished || !b[1].Unpublished || !b[2].Unpublished || len(b[2].Omit) != 1 {
+		t.Fatalf("builds: %+v %+v %+v", b[0], b[1], b[2])
+	}
+	if _, err := parser.Parse("bad.sboard", "board C-X { build usb { variant tht unpublishd } }"); err == nil {
+		t.Fatal("expected error for a misspelled flag")
+	}
+}

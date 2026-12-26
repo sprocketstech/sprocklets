@@ -350,7 +350,11 @@ func formatBuild(build *ast.BuildStmt) string {
 	if len(build.Omit) > 0 {
 		omit = " omit " + strings.Join(build.Omit, " ")
 	}
-	return fmt.Sprintf("    build %s { variant %s%s }", build.Name, build.Variant, omit)
+	unpublished := ""
+	if build.Unpublished {
+		unpublished = " unpublished"
+	}
+	return fmt.Sprintf("    build %s { variant %s%s%s }", build.Name, build.Variant, omit, unpublished)
 }
 
 func parseSboardFile(path string) (*ast.File, error) {

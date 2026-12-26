@@ -28,6 +28,10 @@ Sources are noted as (spec), (schematic), (`.part`), (firmware) or (inferred).
 | C-RPI-01 | `+3V3` comes from the Pi's 3.3 V header pin. Raspberry Pi publishes no limit for it; 50 mA is the usual figure, which is about five cogs (inferred). Measure before longer chains |
 | C-RPI-01 | The cable's Pi end is not keyed. Turned round or moved along, it puts the Pi's 5 V on GPIO pins (spec warns). Not fixable on this board: the Pi header has no shroud |
 | C-RPI-01 | The BCM283x I2C controller of the Pi 1–4 has a known clock-stretching fault, and the ATtiny85 (USI) and G-LED-WS stretch the clock (inferred risk). `sprocklet_pi` README gives the `i2c-gpio` workaround. Untested on hardware |
+| C-ESP-H2P | KiCad's footprint for this module's antenna (ESP32-C6-MINI-1, same outline) keeps 15 mm clear beside it. The board has no copper for 6.3 mm on either side, because the chain connectors are in the way, so range may drop (inferred). Measure signal strength on the first board |
+| C-ESP-12F, C-ESP-H2P | No mounting holes: the module and connectors fill the board. They are held by the power board and the case |
+| All `smt_0402` layouts, C-ESP-12F, C-ESP-H2P, G-SHT-01 | Placed and routed by script (2026-12-25), checked by DRC, parity and a calculation of the 2 A path (about 0.7–4 mΩ in `GND`, 6–18 mΩ in `+5V`), but never built. Look them over in KiCad, and compare a 1:1 print with real parts before ordering |
+| P-USB-CP, `smt_0402` | U1 (AZ1117CH-3.3, SOT-223) loses about 0.5 W at 300 mA (1.7 V drop) into its copper area. Measure its temperature at full `+3V3` load (inferred) |
 | `tc4427a.part` | Minimum supply is 4.5 V, so check `+5V` at this board on long or heavily loaded chains |
 
 ## Firmware and protocol
@@ -47,6 +51,7 @@ The controller firmware (`../esphome-sprocklets`) was reviewed and largely rewri
 | G-LED-5V effects | Breathe, candle and sparkle ignore `ledBrightness` |
 | G-GPIO-01 firmware | Built and desktop-tested only, never run on a chip. At the bench, check PWM at 0, 1, 254 and 255, analog accuracy, and that the next cog keeps running while modes change. `sprocklet_gpio` (ESPHome) is only compiled for the ESP8266, and `GPIO01` (`sprocklet_pi`) only runs against simulated cogs |
 | G-DHT-01 firmware | Built and tested against simulated waveforms only, never with a chip or sensor. At the bench, check a DHT22 and a DHT11, below 0 °C too (the DHT11 sign bit is from one datasheet only), and the bus while a reading is taken: the cog can hold SCL for up to 5.5 ms. `sprocklet_dht` is only compiled for the ESP8266, and `DHT01` (`sprocklet_pi`) only runs against simulated cogs |
+| G-SHT-01 firmware | Built and tested against a simulated sensor only. At the bench, check the sensor bus on a logic analyser, and that the chain's bus keeps working while the sensor is read. No host component yet |
 | `lib/led-5v/` in G-LED-5V | Duplicate generated `registers.h`/`init.cpp`; the build uses `lib/gled5v/` |
 
 ## Schematic / catalog hygiene
@@ -55,6 +60,9 @@ The controller firmware (`../esphome-sprocklets`) was reviewed and largely rewri
 |-------|-------|
 | `sboardc` part matching | A value with no catalog part is matched by footprint alone: P-PGM-FT C1/C2 at 4.7 µF became 10 µF and 100 nF (2026-12-16). It should be an error. P-PGM-FT now uses 10 µF for both, as the spec's parts list asks; the AP2115 datasheet only names 4.7 µF, so check output stability at the bench |
 | P-USB-CP | Pre-fuse rail renamed `VBUS` and post-fuse `+5VP` renamed `+5V`, so the Out net matches the spec name and `power_base` |
+| SMD parts | Mouser numbers of most new `smt_0402`, module and SHT40 parts are marked TODO. PCBWay buys by manufacturer number, so this doesn't block an order there. PCBWay asks for at least 100 of each 0402 part or smaller (its assembly guidelines) |
+| `sprocklets:USB_C_Receptacle_GCT_USB4105` | KiCad's footprint, changed to meet the fab rules: shell pads 1.1 mm wide, power pads 0.02 mm shorter. Passes DRC on a test board. Check a 1:1 print against a real part |
+| Omitted parts | `omit` leaves a part off the BOM, but the schematic and PCB don't mark it as not fitted. Tell PCBWay which designators stay empty: G-DHT-01 U2 and J3, C-ESP-12F J5, C-ESP-H2P J3, G-I2C-01 J3 |
 | `dht22.part` | Check the G-DHT-01 layout 1:1 against a real sensor: the outline is KiCad's AM2302 footprint |
 | `dip8_socket.part` | Mouser number came from a search result, not the live product page: confirm before ordering |
 | `terminal_2.part` | Mouser number `651-1776275-2` has a different prefix from the 4- and 5-way parts (`571-`). 1776275 is a TE Connectivity part, so `571-` is probably right: confirm before ordering |

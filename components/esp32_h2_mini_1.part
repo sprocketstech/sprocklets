@@ -1,0 +1,74 @@
+// Espressif ESP32-H2-MINI-1: bare module of C-ESP-H2P. Pinout: module data sheet v1.6 table 3.
+// EN must not float. Boot from flash needs GPIO9 high (weak internal pull-up); serial download needs GPIO9 low
+// and GPIO8 high, and GPIO8 floats, so pull it up. VBAT is joined to 3V3 inside the module by default.
+// Footprint: KiCad's ESP32-C6-MINI-1, which has the same outline, pad sizes and pad positions as the H2 land
+// pattern (data sheet figure 11), with an antenna keepout that fits a 2 su wide board.
+component esp32_h2_mini_1 {
+    kind mcu
+    value ESP32-H2-MINI-1
+
+    pin GND1 1
+    pin GND2 2
+    pin +3V3 3
+    pin NC4 4
+    pin GPIO2 5
+    pin GPIO3 6
+    pin NC7 7
+    pin EN 8
+    pin GPIO0 9
+    pin GPIO1 10
+    pin GND11 11
+    pin GPIO13 12
+    pin GPIO14 13
+    pin GND14 14
+    pin VBAT 15
+    pin GPIO12 16
+    pin NC17 17
+    pin GPIO4 18
+    pin GPIO5 19
+    pin GPIO10 20
+    pin GPIO11 21
+    pin GPIO8 22
+    pin GPIO9 23
+    pin GPIO22 24
+    pin GPIO25 25
+    pin GPIO26 26
+    pin GPIO27 27
+    pin NC28 28
+    pin NC29 29
+    pin RX 30
+    pin TX 31
+    pin NC32 32
+    pin NC33 33
+    pin NC34 34
+    pin NC35 35
+    pin GND36 36
+    pin GND37 37
+    pin GND38 38
+    pin GND39 39
+    pin GND40 40
+    pin GND41 41
+    pin GND42 42
+    pin GND43 43
+    pin GND44 44
+    pin GND45 45
+    pin GND46 46
+    pin GND47 47
+    pin GND48 48
+    pin GND49 49
+    pin GND50 50
+    pin GND51 51
+    pin GND52 52
+    pin GND53 53
+
+    variant default {
+        footprint sprocklets:ESP32-H2-MINI-1
+        symbol sprocklets:ESP32-H2-MINI-1
+        mount smd
+        mfg Espressif
+        mfg_part ESP32-H2-MINI-1-H4S
+        // TODO: Mouser PN not looked up yet
+        mouser TODO
+        desc "ESP32-H2 MODULE BLE ZIGBEE THREAD 4MB SMD"
+    }
+}

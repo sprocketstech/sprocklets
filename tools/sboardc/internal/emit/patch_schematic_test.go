@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"sprockets.tech/sprocklets/sboardc/internal/ast"
 	"sprockets.tech/sprocklets/sboardc/internal/resolve"
 )
 
@@ -111,5 +112,41 @@ func findRepo(t *testing.T) string {
 			t.Fatal("repo root not found")
 		}
 		dir = parent
+	}
+}
+
+func TestVariantValueOverridesPartValue(t *testing.T) {
+	src := "(kicad_sch\n\t(symbol\n\t\t(lib_id \"X:Y\")\n\t\t(property \"Reference\" \"U1\"\n\t\t)\n\t\t(property \"Value\" \"OLD\"\n\t\t)\n\t)\n)\n"
+	prog := &resolve.Program{
+		Board: &ast.Board{Components: []*ast.Instance{{Designator: "U1", PartType: "reg"}}},
+		Components: map[string]*ast.Component{"reg": {Name: "reg", Value: "BASE", Variants: []*ast.Variant{
+			{Name: "tht", Fields: map[string]string{}},
+			{Name: "smt_0402", Fields: map[string]string{"value": "SMD"}},
+		}}},
+	}
+	for variant, want := range map[string]string{"tht": `"BASE"`, "smt_0402": `"SMD"`} {
+		if got := patchSymbols(src, prog, variant); !strings.Contains(got, `(property "Value" `+want) {
+			t.Errorf("%s: want value %s in\n%s", variant, want, got)
+		}
+	}
+}
+
+// A symbol whose pins sit elsewhere, or that isn't embedded, would pull the part off its wires.
+func TestSymbolKeptWhenPinsMove(t *testing.T) {
+	sym := func(id, at string) string {
+		return "\n\t\t(symbol \"" + id + "\" (pin passive line (at " + at + " 0) (length 1) (name \"A\") (number \"1\")))"
+	}
+	src := "(kicad_sch\n\t(lib_symbols" + sym("L:Drawn", "0 2.54") + sym("L:Same", "0 2.54") + sym("L:Moved", "0 3.81") + "\n\t)" +
+		"\n\t(symbol\n\t\t(lib_id \"L:Drawn\")\n\t\t(property \"Reference\" \"C1\")\n\t)\n)\n"
+	for variantSym, want := range map[string]string{"L:Same": "L:Same", "L:Moved": "L:Drawn", "L:NotEmbedded": "L:Drawn"} {
+		prog := &resolve.Program{
+			Board: &ast.Board{Components: []*ast.Instance{{Designator: "C1", PartType: "cap"}}},
+			Components: map[string]*ast.Component{"cap": {Name: "cap", Variants: []*ast.Variant{
+				{Name: "smt", Fields: map[string]string{"symbol": variantSym}},
+			}}},
+		}
+		if got := patchSymbols(src, prog, "smt"); !strings.Contains(got, `(lib_id "`+want+`")`) {
+			t.Errorf("%s: want lib_id %s in\n%s", variantSym, want, got)
+		}
 	}
 }

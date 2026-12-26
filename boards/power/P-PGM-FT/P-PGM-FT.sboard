@@ -37,4 +37,5 @@ board P-PGM-FT {
     }
 
     build tht { variant smt_0805 }
+    build smt_0402 { variant smt_0402 unpublished }
 }

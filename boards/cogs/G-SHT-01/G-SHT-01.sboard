@@ -1,0 +1,33 @@
+board G-SHT-01 {
+    form 2su_wtiny
+    include cog_base
+
+    nets {
+        SENS_SCL
+        SENS_SDA
+    }
+
+    components {
+        C2 : 100nfcapacitor
+        R1 : 5k1resistor
+        R2 : 5k1resistor
+        U2 : sht40
+    }
+
+    connect {
+        C2.1 -> net +3V3
+        C2.2 -> net GND
+        R1.1 -> net +3V3
+        R1.2 -> net SENS_SDA
+        R2.1 -> net +3V3
+        R2.2 -> net SENS_SCL
+        U2.SCL -> net SENS_SCL
+        U2.SDA -> net SENS_SDA
+        U2.VDD -> net +3V3
+        U2.VSS -> net GND
+    }
+
+    firmware sprk "firmware/G-SHT-01.sprk"
+
+    build tht { variant smt_0402 unpublished }
+}

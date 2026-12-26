@@ -23,4 +23,5 @@ board C-RPI-01 {
     }
 
     build tht { variant tht }
+    build smt_0402 { variant smt_0402 unpublished }
 }

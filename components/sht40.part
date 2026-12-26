@@ -1,0 +1,23 @@
+// Sensirion SHT40: temperature and humidity sensor of G-SHT-01, I2C address 0x44 (SHT4x data sheet V7.3).
+// Never wash the board after it is soldered, and keep flux and coating off the opening.
+component sht40 {
+    kind sensor
+    value SHT40
+
+    pin SDA 1
+    pin SCL 2
+    pin VDD 3
+    pin VSS 4
+
+    variant default {
+        package "DFN-4 1.5x1.5mm"
+        footprint Sensor_Humidity:Sensirion_DFN-4_1.5x1.5mm_P0.8mm_SHT4x_NoCentralPad
+        symbol Sensor_Humidity:SHT4x
+        mount smd
+        mfg Sensirion
+        mfg_part SHT40-AD1B-R2
+        // TODO: Mouser PN not looked up yet
+        mouser TODO
+        desc "SENSOR TEMP HUMIDITY I2C 0X44 DFN-4"
+    }
+}

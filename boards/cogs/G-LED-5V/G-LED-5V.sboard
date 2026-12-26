@@ -29,4 +29,5 @@ board G-LED-5V {
     firmware sprk "firmware/G-LED-5V.sprk"
 
     build tht { variant tht }
+    build smt_0402 { variant smt_0402 omit J4 unpublished }
 }

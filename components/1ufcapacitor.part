@@ -1,0 +1,21 @@
+// 1 uF ceramic: reset delay on the EN pin of the ESP32-H2 module (10 kOhm and 1 uF, module data sheet chapter 9).
+component 1ufcapacitor {
+    kind capacitor
+    value 1u
+    tol 10%
+
+    pin 1 A
+    pin 2 B
+
+    variant smt_0402 {
+        package "0402"
+        footprint Capacitor_SMD:C_0402_1005Metric
+        symbol Device:C
+        mount smd
+        mfg Samsung
+        mfg_part CL05A105KA5NQNC
+        // TODO: Mouser PN not looked up yet
+        mouser TODO
+        desc "CAP CER 1UF 25V X5R 0402"
+    }
+}

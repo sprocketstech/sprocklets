@@ -45,7 +45,7 @@ sboardc validate ./components ./lib ./boards
 |--------|--------|
 | `G-LED-5V.sboard` | **Rewritten** from the schematic netlist (delta only; `form`, `firmware`, `build` blocks preserved) |
 | `G-LED-5V.kicad_sch` | tht schematic — **source**; only BOM fields are patched from `.part` |
-| `smt_0805/<BOARD>-smt_0805.{kicad_pro,kicad_sch}` | SMD 0805 variant (generated), only for boards with a `build smt_0805` |
+| `smt_0402/<BOARD>-smt_0402.{kicad_pro,kicad_sch}` | SMD variant (generated), only for boards with a `build smt_0402`. Its empty `.kicad_pcb` is created once, for you to lay out |
 | `sym-lib-table`, `fp-lib-table` | Point at `components/symbols` and `components/footprints` (generated) |
 | `bin/G-LED-5V/G-LED-5V-<variant>.bom.xlsx` | BOM spreadsheets |
 
@@ -187,7 +187,7 @@ board G-LED-5V {
     firmware sprk "firmware/G-LED-5V.sprk"
 
     build tht { variant tht }
-    build smt_0805 { variant smt_0805 }
+    build smt_0402 { variant smt_0402 omit J4 unpublished }
 }
 ```
 
@@ -200,6 +200,16 @@ board G-LED-5V {
 ```
     build tht { variant tht omit R1 F1 }       // PWR In build
     build usb { variant tht omit J1 R4 D1 }    // USB-powered build
+```
+
+### Unpublished builds
+
+`unpublished` at the end of a `build` keeps that build off the website. When every build of a board has it, the whole
+board is left out of the website, `esphome-sprocklets`, `sprocklet_pi` and the firmware release. Remove the word to publish.
+`sboardc build` keeps it. Now every surface-mount build is unpublished:
+
+```bash
+grep -rw unpublished boards --include=*.sboard
 ```
 
 ## Board templates
@@ -242,7 +252,7 @@ sprocklets/
 ## Component library principles
 
 - **Named parts** — `10kresistor`, `1kresistor`, `blue_led` (not generic parameterized entries in v1).
-- **Variants** — `smt_0805`, `tht` with full BOM fields (`mfg`, `mfg_part`, `mouser`, `desc`, `footprint`).
+- **Variants** — `smt_0402`, `smt_0805`, `tht` with full BOM fields (`mfg`, `mfg_part`, `mouser`, `desc`, `footprint`).
 - **Minimal BOM** — prefer single-function cog boards; reuse `components/` entries; no redundant passives.
 - **Spec alignment** — connectors, net names, and form factors must match `sprocklets_spec`.
 

@@ -14,6 +14,8 @@ import (
 type Config struct {
 	RepoRoot string
 	OutDir   string // default: <repo>/firmware/sdk/sprocklets
+	// Skip lists boards to leave out. Host integrations leave out the ones Unpublished returns.
+	Skip map[string]bool
 }
 
 // Generate writes sprocklets.h, switch.h, and per-cog headers from .sprk sources.
@@ -52,6 +54,9 @@ func Generate(cfg Config) error {
 	}
 	for _, sprkPath := range matches {
 		boardName := strings.TrimSuffix(filepath.Base(sprkPath), ".sprk")
+		if cfg.Skip[boardName] {
+			continue
+		}
 		prog, err := resolve.Program(sprkPath, resolve.Config{IncludePaths: []string{defs}})
 		if err != nil {
 			return fmt.Errorf("%s: %w", boardName, err)
@@ -132,6 +137,9 @@ func GenerateJSON(cfg Config) error {
 	}
 	for _, sprkPath := range matches {
 		boardName := strings.TrimSuffix(filepath.Base(sprkPath), ".sprk")
+		if cfg.Skip[boardName] {
+			continue
+		}
 		prog, err := resolve.Program(sprkPath, resolve.Config{IncludePaths: []string{defs}})
 		if err != nil {
 			return fmt.Errorf("%s: %w", boardName, err)

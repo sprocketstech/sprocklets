@@ -19,4 +19,19 @@ component lm1086 {
         mouser 926-LM1086CT-3.3NOPB
         desc "LDO 3.3V 1.5A TO-220-3"
     }
+
+    variant smt_0402 {
+        // The pin-compatible SMD regulator (spec power.md), same part as az1117c. Its output may be ceramic.
+        // Give the tab (+3V3) a copper pour: about 0.5 W at 300 mA.
+        value "AZ1117C-3.3"
+        package "SOT-223"
+        footprint Package_TO_SOT_SMD:SOT-223-3_TabPin2
+        symbol Regulator_Linear:AZ1117-3.3
+        mount smd
+        mfg "Diodes Incorporated"
+        mfg_part AZ1117CH-3.3TRG1
+        // TODO: Mouser PN not looked up yet
+        mouser TODO
+        desc "LDO 3.3V SOT-223"
+    }
 }

@@ -1,5 +1,5 @@
-// 3.3 V to 5 V buffer for through-hole builds: dual non-inverting driver, VIH 2.4 V, 4.5-18 V supply
-// (Microchip DS20001422). Ground the unused input. The SMD equivalent is lv1t34 (different pinout).
+// 3.3 V to 5 V buffer: dual non-inverting driver, VIH 2.4 V, 4.5-18 V supply
+// (Microchip DS20001422). Ground the unused input. A smaller buffer is lv1t34 (different pinout).
 // KiCad has no DIP symbol variant; the pinout is the same for PDIP and SOIC (DS20001422 table 3-1).
 component tc4427a {
     kind ic
@@ -21,5 +21,18 @@ component tc4427a {
         mfg_part TC4427ACPA
         mouser 579-TC4427ACPA
         desc "DUAL NON-INVERTING DRIVER 1.5A 4.5-18V DIP-8"
+    }
+
+    variant smt_0402 {
+        // Same pinout as the DIP-8 (DS20001422 table 3-1), so one schematic serves both builds.
+        package "MSOP-8"
+        footprint Package_SO:MSOP-8_3x3mm_P0.65mm
+        symbol Driver_FET:TC4427xOA
+        mount smd
+        mfg Microchip
+        mfg_part TC4427AEUA
+        // TODO: Mouser PN not looked up yet
+        mouser TODO
+        desc "DUAL NON-INVERTING DRIVER 1.5A 4.5-18V MSOP-8"
     }
 }

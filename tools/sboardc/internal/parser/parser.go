@@ -398,13 +398,17 @@ func (p *Parser) parseBuild() (*ast.BuildStmt, error) {
 	p.next()
 	if p.tok.Type == token.IDENT && p.tok.Literal == "omit" {
 		p.next()
-		for p.tok.Type == token.IDENT {
+		for p.tok.Type == token.IDENT && p.tok.Literal != "unpublished" {
 			b.Omit = append(b.Omit, p.tok.Literal)
 			p.next()
 		}
 		if len(b.Omit) == 0 {
 			return nil, p.errorf("expected designator after omit")
 		}
+	}
+	if p.tok.Type == token.IDENT && p.tok.Literal == "unpublished" {
+		b.Unpublished = true
+		p.next()
 	}
 	if err := p.expect(token.RBRACE, "}"); err != nil {
 		return nil, err

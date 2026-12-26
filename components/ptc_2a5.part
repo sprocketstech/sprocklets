@@ -15,4 +15,17 @@ component ptc_2a5 {
         mouser 652-MFR250
         desc "PTC RESET FUSE 30V 2.5A HOLD RADIAL"
     }
+
+    variant smt_0402 {
+        // Holds 2.24 A at 40 C, 1.98 A at 50 C (Bourns MF-MSMF data sheet).
+        package "1812"
+        footprint Fuse:Fuse_1812_4532Metric
+        symbol Device:Polyfuse
+        mount smd
+        mfg Bourns
+        mfg_part "MF-MSMF250/16X-2"
+        // TODO: Mouser PN not looked up yet
+        mouser TODO
+        desc "PTC RESET FUSE 16V 2.5A HOLD 1812"
+    }
 }

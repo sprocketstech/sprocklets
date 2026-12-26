@@ -44,4 +44,5 @@ board G-LED-WS {
     firmware sprk "firmware/G-LED-WS.sprk"
 
     build tht { variant tht }
+    build smt_0402 { variant smt_0402 omit J4 J5 unpublished }
 }

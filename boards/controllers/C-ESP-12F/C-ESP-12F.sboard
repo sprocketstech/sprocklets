@@ -1,0 +1,75 @@
+board C-ESP-12F {
+    include controller_base
+
+    nets {
+        EN
+        GPIO12
+        GPIO13
+        GPIO14
+        GPIO15
+        GPIO16
+    }
+
+    components {
+        C1 : 100nfcapacitor
+        C2 : 10ufcapacitor
+        J5 : pin_header_2x5
+        R1 : 10kresistor
+        R2 : 5k1resistor
+        R3 : 5k1resistor
+        R4 : 10kresistor
+        R5 : 10kresistor
+        R6 : 10kresistor
+        R7 : 10kresistor
+        U1 : esp_12f
+    }
+
+    connect {
+        C1.1 -> net +3V3
+        C1.2 -> net GND
+        C2.1 -> net +3V3
+        C2.2 -> net GND
+        J5.1 -> net +3V3
+        J5.10 -> net GPIO16
+        J5.2 -> net +5V
+        J5.3 -> net GPIO14
+        J5.4 -> net +5V
+        J5.5 -> net GPIO12
+        J5.6 -> net GND
+        J5.7 -> net GPIO13
+        J5.8 -> net TX
+        J5.9 -> net GPIO15
+        R1.1 -> net +3V3
+        R1.2 -> net EN
+        R2.1 -> net +3V3
+        R2.2 -> net SDA
+        R3.1 -> net +3V3
+        R3.2 -> net SCL
+        R4.1 -> net +3V3
+        R4.2 -> net RST
+        R5.1 -> net +3V3
+        R5.2 -> net GPIO0
+        R6.1 -> net +3V3
+        R6.2 -> net CPGM_OUT
+        R7.1 -> net GPIO15
+        R7.2 -> net GND
+        U1.+3V3 -> net +3V3
+        U1.ADC -> net ADC
+        U1.EN -> net EN
+        U1.GND -> net GND
+        U1.GPIO0 -> net GPIO0
+        U1.GPIO12 -> net GPIO12
+        U1.GPIO13 -> net GPIO13
+        U1.GPIO14 -> net GPIO14
+        U1.GPIO15 -> net GPIO15
+        U1.GPIO16 -> net GPIO16
+        U1.GPIO2 -> net CPGM_OUT
+        U1.GPIO4 -> net SDA
+        U1.GPIO5 -> net SCL
+        U1.RST -> net RST
+        U1.RX -> net RX
+        U1.TX -> net TX
+    }
+
+    build tht { variant smt_0402 omit J5 unpublished }
+}

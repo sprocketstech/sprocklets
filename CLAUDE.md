@@ -66,7 +66,7 @@ the code. This file is the only AI guidance for the repo; keep it current when r
 <BOARD>.kicad_sch (tht, hand-authored in KiCad)  ──►  sboardc build
    ├─ REWRITES <BOARD>.sboard from the schematic netlist (delta only; keeps form / firmware / build)
    ├─ patches BOM fields (MFG, MFG_PART, MOUSER_PN, DESC, PKG, MOUNT) on the tht schematic from .part
-   ├─ validates, then emits the smt_0805 variant project + schematics
+   ├─ validates, then emits the variant projects + schematics (smt_0402)
    └─ writes bin/<BOARD>/<BOARD>-<variant>.bom.xlsx
 ```
 
@@ -91,7 +91,7 @@ connects (`extract.go`, `loadPreservedConnectivity`).
 
 | Path | Contents |
 |------|----------|
-| `components/*.part` | Named parts, per-variant BOM (`tht`, `smt_0805`, or `default`) |
+| `components/*.part` | Named parts, per-variant BOM (`tht`, `smt_0805`, `smt_0402`, or `default`) |
 | `components/symbols/sprocklets.kicad_sym` | Custom symbols. The 6-pin Samtec symbols carry role pinouts: `TSW-106-16` = In names, `SSW-106-02` = Out names |
 | `components/footprints/sprocklets.{pretty,3dshapes}/` | Custom footprints (Samtec, logo, terminals) + STEP |
 | `templates/kicad/sprocklet-<n>su/` | KiCad project templates, 2–12 su long: J1/J2, `+3V3` and `+5V` rails, GND zones, logo, outline. Their `.kicad_dru` and net classes come from `sboardc fab` |
@@ -129,7 +129,7 @@ one. This Windows host has WinLibs MinGW-w64, so it runs directly. Desktop envs 
 1.17 needs C++17). Test suites live in `test/test_<name>/`, each with its own `main()`.
 
 Current baseline: `validate` passes with no warnings; all
-`go test` packages pass. Desktop tests: `sprocklet` 23/23, `G-LED-WS` 22/22, `G-LED-5V` 7/7, `G-GPIO-01` 12/12, `G-DHT-01` 12/12. If you
+`go test` packages pass. Desktop tests: `sprocklet` 23/23, `G-LED-WS` 22/22, `G-LED-5V` 7/7, `G-GPIO-01` 12/12, `G-DHT-01` 12/12, `G-SHT-01` 12/12. If you
 make any of these worse, say so.
 
 ## Spec essentials (verify against `../sprocklets_spec/hardware/connector-and-bus.md`)
@@ -226,8 +226,13 @@ board G-LED-5V {
 Net ampacity: `+5V 2A`, `GND 2A`; default `500mA` if omitted (informational today).
 Default builds: `tht`, `smt_0805`.
 
-`build usb { variant tht omit J1 R4 D1 }` leaves parts out. A non-`tht` build with the same variant as `tht` shares the tht
-schematic and PCB and only gets its own BOM (no board uses this now). Comments in a `.sboard` are lost on build.
+`build usb { variant tht omit J1 R4 D1 }` leaves parts out of the BOM; their footprints stay, with no DNP mark. A non-`tht` build with the same variant as `tht` shares the tht
+schematic and PCB and only gets its own BOM (`G-I2C-01`'s `smt_0402`). Comments in a `.sboard` are lost on build.
+
+**Publishing:** `build smt_0402 { variant smt_0402 omit J4 unpublished }` keeps a build off the website (`unpublished` comes last). A board with only
+unpublished builds is left out of the website, `sync-host` (ESPHome and Pi) and `package-firmware`. By decision every through-hole build is published and every
+surface-mount one (`smt_0402`, `G-SHT-01`, `C-ESP-12F`, `C-ESP-H2P`) is not; mark new surface-mount builds too, and publish one only when the user asks.
+Readers of the flag: `sboardc`, `sprkc` (`internal/sdk/published.go`), `package-firmware`, the website's `sync.mjs`.
 
 **Part**:
 
@@ -255,6 +260,13 @@ component 1kresistor {
 designator, part missing the build's variant, invalid ampacity, top-level board without `build`,
 cog without `cog_base` + `firmware` (unless it includes `structure_passthrough`), missing `.sprk` (error); unused nets and duplicate merged
 nets (warning). It does **not** yet check the pin mux (PB0–PB5).
+
+**SMD build (`smt_0402`)**, for PCBWay: 0402 passives, SMD parts as small as practical. Samtec connectors and terminal blocks stay
+through-hole; pin headers (not P-PGM-FT's J2) and IC sockets are left out with `omit` (spec `surface-mount.md`). A variant may set
+`value` when its part has another name (AZ1117C for LM1086). `sboardc` changes a part's symbol for a variant only if the new one is
+embedded in the schematic with the same pin positions; otherwise the drawn symbol stays. The schematic links pads by **pin number**, so
+a variant's footprint must use the symbol's pin numbers: `Device:Q_NPN` has `E`/`B`/`C`, hence `sprocklets:SOT-883_EBC`. New
+`smt_0402` PCBs start empty and need a layout in KiCad; `check-drc` reports `malformed outline` until then.
 
 **Minimal BOM:** use the parts in `../sprocklets_spec/hardware/components.md`, one per value and build; one primary function per `G-*` board; every passive has a stated purpose; no
 speculative parts; reuse a catalog part before adding one; never duplicate what `cog_base` provides.
@@ -317,6 +329,8 @@ npm run sync:check && npm run build && npm run check-links
 
 - **Not sure whether the site is current?** Run `npm run sync:check`: it changes nothing and exits 1 if something is out of date.
 - The pipeline doesn't sync. What `sync` changes must be committed in `sprocklets_website` along with the source change.
+- **Unpublished board** (see *Publishing* above): `sync` leaves out its page, pictures, case data and the spec's `hardware/surface-mount.md`, and fails if a guide or another spec file names it (only the device ID registry may). Its hand-written
+  `content/boards/<BOARD>.md` stays as a draft. To publish: remove the flag, move its spec text to the public files, sync, and add the board to the guides.
 - **New board:** `sync` fails until `content/boards/<BOARD>.md` exists. Write it as `../sprocklets_website/README.md#adding-a-board`
   describes. A cog also goes in the component table and examples of `content/guides/esphome.md`.
 - **Changed board:** reread its `content/boards/<BOARD>.md`. `sync` can't tell when the hand-written summary, connector
@@ -340,8 +354,11 @@ npm run sync:check && npm run build && npm run check-links
 | `G-I2C-01` | In `boards/cogs/`. 2 su × 2 su (25.4 × 25.4 mm), no mounting holes, ERC 0 errors, passes `check-drc` and schematic parity. J4 (Qwiic) at the top edge, J3 (pin header) along the bottom edge. No `GND` vias. Not built or bench-tested |
 | `G-GPIO-01` | Firmware, schematic, layout and host support are done (spec `drivers.md`). 3 su × 2 su, no vias. ERC 0 errors, passes `check-drc` and schematic parity. J3 is at the top edge, U1, R1 and R2 below it, R10 in the bottom row; IO2, PB3 and PB4 run on the back. Narrowest `GND` neck about 2.5 mm, on the back: keep the 1.34 mm minimum when editing. Not built or bench-tested. Delta: J3 `terminal_4` (1 `GND`, 2 `+3V3`, 3 `IO1`, 4 `IO2`; never `+5V`), R1 between `MCU_PB4` and `IO1`, R2 between `MCU_PB3` and `IO2` (220 Ω). `3.3V MAX` is on both silkscreens. PWM on `IO1` only, by decision. `OCR1A` must stay 0: Timer1 holds `CPGM_OUT` high through OC1A |
 | `G-DHT-01` | Firmware, schematic, layout and host support are done (spec `sensors.md`). 4 su × 2 su, no vias. ERC 0 errors, passes `check-drc` and schematic parity. Delta: U2 `dht22` (soldered in; a DHT11 fits too) and J3 `pin_header_1x3` for a 3-pin module share `MCU_PB3`, so only one may be fitted; R1 pull-up, C2. J3 at the top edge, U2 at the bottom one; the data line and the `+3V3` feed to U2 run on the back. Narrowest `GND` neck 2.1 mm front, 3 mm back. Timer1 is a free-running 1 µs clock and must not drive PB1 (`CPGM_OUT`). Not built or bench-tested |
+| `smt_0402` builds | G-LED-5V, G-LED-WS, G-GPIO-01, G-DHT-01, C-RPI-01, P-USB-CP, P-PGM-FT: laid out by script on 2026-12-25 on the outlines of the through-hole boards; netlists match, `check-drc` and schematic parity pass, no `+5V` through a via. `GND` stitching vias are spread over the free area, unlike on the through-hole boards. P-USB-CP's M1/M2 are 3.8 mm from the long edges. G-I2C-01 shares its tht PCB. `C-ESP-12*`, `C-ESP-H2` and `S-*` have none: the first are replaced by the boards below, the last have only connectors. P-PGM-FT keeps its FTDI header J2 on the BOM. Not reviewed in KiCad by the user, built or bench-tested |
+| `C-ESP-12F`, `C-ESP-H2P` | SMD controllers with bare modules and PWR In (spec `surface-mount.md`), single build `smt_0402`, 4 su × 2 su, no mounting holes. Schematics and layouts generated 2026-12-25; the schematics use net labels instead of wires. ERC 0 errors, `check-drc` and parity pass. The antenna end is at the top long edge. On C-ESP-H2P the `GND` pour is cut into many small areas joined by vias: check it for `unconnected_items` after any edit, and keep the row of `GND` vias above C2, which carries chain current. Not built or bench-tested |
+| `G-SHT-01` | SHT40 cog (spec `surface-mount.md`), SMD only, 2 su × 2 su. Firmware, schematic and layout done, ERC 0 errors, `check-drc` and parity pass; unpublished, no host support (needed before it's published; the website's chain builder refuses it until then: `NO_HOST_SUPPORT` in its `chain.ts`). A rule area keeps copper pour out from under U2, on both layers: keep it. The sensor sits on its own software I2C bus, PB3 `SDA` and PB4 `SCL`: write DDRB and PORTB there one bit at a time, because the chain's I2C interrupt writes DDRB too. Not built or bench-tested |
 | `V-COG-P1`, `V-COG-P2` | In `boards/dev/`. P1 2 su, P2 1 su, no mounting holes, ERC clean, pass `check-drc` and schematic parity. P1's target supply net is `+5VD` (ISP header pin 2 to socket pin 5), by decision. Not built or bench-tested |
-| Fab rules on PCBs | `check-drc` fails 1 of 19 PCBs: P-USB-CP, only for the 32 J2 contact errors the spec allows (order from OSH Park) |
+| Fab rules on PCBs | Of the 30 PCBs `check-drc` fails 1: P-USB-CP (tht), only for the 32 J2 contact errors the spec allows (order from OSH Park). Its `smt_0402` PCB passes |
 
 Known electrical and firmware issues (point them out, don't fix unless asked) are tracked in `KNOWN_ISSUES.md`.
 Keep it current: remove an entry when it's fixed, and add new findings there.

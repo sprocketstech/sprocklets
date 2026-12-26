@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Collect the built firmware of every cog for a release: <out>/<BOARD>.hex and the licences that must go with it.
+# Collect the built firmware of every published cog for a release: <out>/<BOARD>.hex and the licences that must go with it.
 # Run scripts/build-firmware for each cog first. CI runs this on a firmware-v* tag (.github/workflows/ci.yml).
 set -euo pipefail
 
@@ -13,6 +13,12 @@ mkdir -p "$OUT"
 
 for ini in "$ROOT"/boards/cogs/*/firmware/platformio.ini; do
   board="$(basename "$(dirname "$(dirname "$ini")")")"
+  # Leave out a cog whose builds are all marked unpublished
+  builds="$(grep -E '^[[:space:]]*build ' "$ROOT/boards/cogs/$board/$board.sboard" || true)"
+  if [[ -n "$builds" ]] && ! grep -qvw unpublished <<<"$builds"; then
+    echo "skipped $board: unpublished"
+    continue
+  fi
   hex="$(firmware_hex_path "$board")"
   [[ -f "$hex" ]] || { echo "error: missing $hex (run scripts/build-firmware $board first)" >&2; exit 1; }
   cp "$hex" "$OUT/$board.hex"

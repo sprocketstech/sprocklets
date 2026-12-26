@@ -20,7 +20,7 @@ const emptyPCB = `(kicad_pcb
 		(25 "Edge.Cuts" user)
 	)
 	(setup
-		(pad_to_mask_clearance 0)
+		(pad_to_mask_clearance 0.0508)
 	)
 	(embedded_fonts no)
 )

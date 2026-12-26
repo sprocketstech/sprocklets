@@ -523,22 +523,22 @@
       },
       {
         "clearance": 0.2,
-        "name": "1A",
+        "name": "2A",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 1,
+        "priority": 0,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.51,
+        "track_width": 1.34,
         "tuning_profile": "",
         "via_diameter": 0.6,
         "via_drill": 0.3
       },
       {
         "clearance": 0.2,
-        "name": "2A",
+        "name": "1A",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 0,
+        "priority": 1,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 1.34,
+        "track_width": 0.51,
         "tuning_profile": "",
         "via_diameter": 0.6,
         "via_drill": 0.3
@@ -713,7 +713,7 @@
       {
         "filename": "G-DHT-01.kicad_sch",
         "name": "G-DHT-01",
-        "uuid": "031fc0f3-b2d8-43c2-a3d3-2c2be444ce44"
+        "uuid": "10d5885c-7893-4f27-a8de-76de29a7aa4f"
       }
     ],
     "used_designators": "",
@@ -721,7 +721,7 @@
   },
   "sheets": [
     [
-      "031fc0f3-b2d8-43c2-a3d3-2c2be444ce44",
+      "10d5885c-7893-4f27-a8de-76de29a7aa4f",
       "G-DHT-01"
     ]
   ],

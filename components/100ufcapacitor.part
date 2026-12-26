@@ -17,4 +17,16 @@ component 100ufcapacitor {
         mouser 667-EEU-FR1C101
         desc "CAP ALUM 100UF 16V 20% RADIAL 5X11MM"
     }
+
+    variant smt_0402 {
+        package "6.3x5.8mm"
+        footprint Capacitor_SMD:CP_Elec_6.3x5.8
+        symbol Device:C_Polarized
+        mount smd
+        mfg Panasonic
+        mfg_part EEE-FK1C101P
+        // TODO: Mouser PN not looked up yet
+        mouser TODO
+        desc "CAP ALUM 100UF 16V 20% SMD 6.3X5.8MM"
+    }
 }

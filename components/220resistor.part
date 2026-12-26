@@ -27,4 +27,17 @@ component 220resistor {
         mouser 603-CFR-25JB-52-220R
         desc "RES 220 OHM 5% AXIAL"
     }
+
+    variant smt_0402 {
+        // 0.2 W, not the usual 1/16 W: a shorted G-LED-5V output puts about 0.11 W in it.
+        package "0402"
+        footprint Resistor_SMD:R_0402_1005Metric
+        symbol Device:R
+        mount smd
+        mfg Panasonic
+        mfg_part ERJ-PA2F2200X
+        // TODO: Mouser PN not looked up yet
+        mouser TODO
+        desc "RES 220 OHM 1% 0.2W 0402"
+    }
 }

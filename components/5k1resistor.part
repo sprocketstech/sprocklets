@@ -28,4 +28,16 @@ component 5k1resistor {
         mouser 603-CFR-25JB-52-5K1
         desc "RES 5.1K OHM 5% AXIAL"
     }
+
+    variant smt_0402 {
+        package "0402"
+        footprint Resistor_SMD:R_0402_1005Metric
+        symbol Device:R
+        mount smd
+        mfg Yageo
+        mfg_part RC0402FR-075K1L
+        // TODO: Mouser PN not looked up yet
+        mouser TODO
+        desc "RES 5.1K OHM 1% 1/16W 0402"
+    }
 }

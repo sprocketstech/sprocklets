@@ -1,0 +1,105 @@
+board C-ESP-H2P {
+    include controller_base
+
+    nets {
+        IO0
+        IO1
+        IO13
+        IO14
+        IO2
+        IO22
+        IO25
+        IO3
+        IO4
+        IO5
+        IO8
+    }
+
+    components {
+        C1 : 100nfcapacitor
+        C2 : 10ufcapacitor
+        C3 : 1ufcapacitor
+        J3 : pin_header_2x8
+        R1 : 5k1resistor
+        R2 : 5k1resistor
+        R3 : 10kresistor
+        R4 : 10kresistor
+        U1 : esp32_h2_mini_1
+    }
+
+    connect {
+        C1.1 -> net +3V3
+        C1.2 -> net GND
+        C2.1 -> net +3V3
+        C2.2 -> net GND
+        C3.1 -> net RST
+        C3.2 -> net GND
+        J3.1 -> net +3V3
+        J3.10 -> net RX
+        J3.11 -> net IO4
+        J3.12 -> net IO5
+        J3.13 -> net IO13
+        J3.14 -> net IO14
+        J3.15 -> net IO22
+        J3.16 -> net IO25
+        J3.2 -> net +5V
+        J3.3 -> net IO0
+        J3.4 -> net +5V
+        J3.5 -> net IO1
+        J3.6 -> net GND
+        J3.7 -> net IO2
+        J3.8 -> net TX
+        J3.9 -> net IO3
+        R1.1 -> net +3V3
+        R1.2 -> net SDA
+        R2.1 -> net +3V3
+        R2.2 -> net SCL
+        R3.1 -> net +3V3
+        R3.2 -> net RST
+        R4.1 -> net +3V3
+        R4.2 -> net IO8
+        U1.+3V3 -> net +3V3
+        U1.EN -> net RST
+        U1.GND1 -> net GND
+        U1.GND11 -> net GND
+        U1.GND14 -> net GND
+        U1.GND2 -> net GND
+        U1.GND36 -> net GND
+        U1.GND37 -> net GND
+        U1.GND38 -> net GND
+        U1.GND39 -> net GND
+        U1.GND40 -> net GND
+        U1.GND41 -> net GND
+        U1.GND42 -> net GND
+        U1.GND43 -> net GND
+        U1.GND44 -> net GND
+        U1.GND45 -> net GND
+        U1.GND46 -> net GND
+        U1.GND47 -> net GND
+        U1.GND48 -> net GND
+        U1.GND49 -> net GND
+        U1.GND50 -> net GND
+        U1.GND51 -> net GND
+        U1.GND52 -> net GND
+        U1.GND53 -> net GND
+        U1.GPIO0 -> net IO0
+        U1.GPIO1 -> net IO1
+        U1.GPIO10 -> net SDA
+        U1.GPIO11 -> net SCL
+        U1.GPIO12 -> net CPGM_OUT
+        U1.GPIO13 -> net IO13
+        U1.GPIO14 -> net IO14
+        U1.GPIO2 -> net IO2
+        U1.GPIO22 -> net IO22
+        U1.GPIO25 -> net IO25
+        U1.GPIO3 -> net IO3
+        U1.GPIO4 -> net IO4
+        U1.GPIO5 -> net IO5
+        U1.GPIO8 -> net IO8
+        U1.GPIO9 -> net GPIO0
+        U1.RX -> net RX
+        U1.TX -> net TX
+    }
+
+    build tht { variant smt_0402 omit J3 unpublished }
+}

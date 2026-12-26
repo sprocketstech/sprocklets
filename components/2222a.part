@@ -24,4 +24,17 @@ component 2222a {
         mouser 512-PN2222A
         desc "NPN 2222A TO-92"
     }
+
+    variant smt_0402 {
+        // Pads 1 B, 2 E, 3 C: top view in Diodes DS35506 against KiCad's SOT-883, renamed for the symbol's pin names.
+        package "X2-DFN1006-3"
+        footprint sprocklets:SOT-883_EBC
+        symbol Device:Q_NPN
+        mount smd
+        mfg "Diodes Incorporated"
+        mfg_part MMBT2222ALP4-7B
+        // TODO: Mouser PN not looked up yet
+        mouser TODO
+        desc "NPN 2222A 40V 600MA DFN1006-3"
+    }
 }

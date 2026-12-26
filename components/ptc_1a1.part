@@ -16,4 +16,19 @@ component ptc_1a1 {
         mouser 652-MFR110
         desc "PTC RESET FUSE 30V 1.1A HOLD RADIAL"
     }
+
+    variant smt_0402 {
+        // 1.25 A, because the 1.1 A 1206 part only holds 0.92 A at 40 C, below the 1 A budget. This one: 1.11 A
+        // at 40 C, 1.02 A at 50 C (Bourns MF-NSMF data sheet).
+        value "PTC-1.25A"
+        package "1206"
+        footprint Fuse:Fuse_1206_3216Metric
+        symbol Device:Polyfuse
+        mount smd
+        mfg Bourns
+        mfg_part "MF-NSMF125/8X-2"
+        // TODO: Mouser PN not looked up yet
+        mouser TODO
+        desc "PTC RESET FUSE 8V 1.25A HOLD 1206"
+    }
 }

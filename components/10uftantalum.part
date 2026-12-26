@@ -17,4 +17,17 @@ component 10uftantalum {
         mouser 80-T350E106K016AT
         desc "CAP TANT 10UF 16V 10% RADIAL"
     }
+
+    variant smt_0402 {
+        // Ceramic: the regulator is an AZ1117C in this build (lm1086.part), which is stable with it.
+        value "10u"
+        package "0805"
+        footprint Capacitor_SMD:C_0805_2012Metric
+        symbol Device:C
+        mount smd
+        mfg Murata
+        mfg_part GRM21BR61E106KA73L
+        mouser 81-GRM21BR61E106KA3L
+        desc "CAP CER 10UF 25V X5R 0805"
+    }
 }
