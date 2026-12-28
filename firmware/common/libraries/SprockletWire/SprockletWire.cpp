@@ -211,4 +211,8 @@ void SprockletWireClass::poll() {
     }
 }
 
+// The counter interrupt is on from a START until the transfer turns out to be for another target or a read
+// ends. A write leaves it on, but then there is the STOP flag.
+bool SprockletWireClass::busy() { return (USICR & _BV(USIOIE)) && !(USISR & _BV(USIPF)); }
+
 #endif // __AVR__

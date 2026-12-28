@@ -5,3 +5,5 @@ option size: int8 { attribute }
 // Pins the attribute to this register; the registers skipped before it are reserved.
 option register: int8 { attribute }
 option readonly: boolean { attribute }
+// Writing it makes the cog do something once. Hosts never send it by themselves, e.g. after a reset.
+option command: boolean { attribute }

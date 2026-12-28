@@ -17,6 +17,9 @@
             "signed": true,
         {{- end }}
             "readonly": {{ if AttrOption $element "readonly" }}{{ AttrOption $element "readonly" }}{{ else }}false{{ end }},
+        {{- if AttrOption $element "command" }}
+            "command": {{ AttrOption $element "command" }},
+        {{- end }}
             "description": "{{ AttrOption $element "description" }}",
         {{- if eq $element.TypeName "boolean" }}
             "values": {

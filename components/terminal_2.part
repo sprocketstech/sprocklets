@@ -9,7 +9,7 @@ component terminal_2 {
         mount tht
         mfg "TE Connectivity"
         mfg_part 1776275-2
-        mouser 651-1776275-2
+        mouser 571-1776275-2
         desc "TERM BLOCK 2POS 3.5MM"
     }
 }

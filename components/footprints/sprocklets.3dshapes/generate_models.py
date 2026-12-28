@@ -115,7 +115,7 @@ def sot_883():
 
 
 if __name__ == "__main__":
-    for ways in (2, 4, 5):
+    for ways in (2, 3, 4, 5):
         terminal(ways)
     ptc()
     zero_module()

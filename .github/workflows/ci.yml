@@ -49,11 +49,13 @@ jobs:
       - run: pio test -e desktop -d boards/cogs/G-GPIO-01/firmware
       - run: pio test -e desktop -d boards/cogs/G-DHT-01/firmware
       - run: pio test -e desktop -d boards/cogs/G-SHT-01/firmware
+      - run: pio test -e desktop -d boards/cogs/G-DST-01/firmware
       - run: bash ./scripts/build-firmware G-LED-5V
       - run: bash ./scripts/build-firmware G-LED-WS
       - run: bash ./scripts/build-firmware G-GPIO-01
       - run: bash ./scripts/build-firmware G-DHT-01
       - run: bash ./scripts/build-firmware G-SHT-01
+      - run: bash ./scripts/build-firmware G-DST-01
       - run: bash ./scripts/package-firmware dist
       - uses: actions/upload-artifact@v4
         with:

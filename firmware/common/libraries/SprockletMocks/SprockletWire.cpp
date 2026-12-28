@@ -70,3 +70,9 @@ void SprockletWireClass::onRequest(void (*cb)(void))
 void SprockletWireClass::poll()
 {
 }
+
+// A mocked transfer is over at once.
+bool SprockletWireClass::busy()
+{
+    return false;
+}

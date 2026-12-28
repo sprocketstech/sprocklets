@@ -35,6 +35,10 @@ public:
     // Call often from loop(): hands over a write that ended with a STOP.
     void poll();
 
+    // True while a transfer with this cog runs. Work that has to turn interrupts off can wait for it to
+    // end. Only looks: a START can come right after.
+    bool busy();
+
 private:
     friend struct SprockletWireEngine; // the interrupt side, in SprockletWire.cpp
 

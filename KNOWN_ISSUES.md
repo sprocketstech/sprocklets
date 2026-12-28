@@ -30,7 +30,7 @@ Sources are noted as (spec), (schematic), (`.part`), (firmware) or (inferred).
 | C-RPI-01 | The BCM283x I2C controller of the Pi 1–4 has a known clock-stretching fault, and the ATtiny85 (USI) and G-LED-WS stretch the clock (inferred risk). `sprocklet_pi` README gives the `i2c-gpio` workaround. Untested on hardware |
 | C-ESP-H2P | KiCad's footprint for this module's antenna (ESP32-C6-MINI-1, same outline) keeps 15 mm clear beside it. The board has no copper for 6.3 mm on either side, because the chain connectors are in the way, so range may drop (inferred). Measure signal strength on the first board |
 | C-ESP-12F, C-ESP-H2P | No mounting holes: the module and connectors fill the board. They are held by the power board and the case |
-| All `smt_0402` layouts, C-ESP-12F, C-ESP-H2P, G-SHT-01 | Placed and routed by script (2026-12-25), checked by DRC, parity and a calculation of the 2 A path (about 0.7–4 mΩ in `GND`, 6–18 mΩ in `+5V`), but never built. Look them over in KiCad, and compare a 1:1 print with real parts before ordering |
+| All `smt_0402` layouts, G-DST-01 (both), C-ESP-12F, C-ESP-H2P, G-SHT-01 | Placed and routed by script (2026-12-25, G-DST-01 2026-12-28), checked by DRC, parity and a calculation of the 2 A path (about 0.7–4 mΩ in `GND`, 6–18 mΩ in `+5V`), but never built. Look them over in KiCad, and compare a 1:1 print with real parts before ordering |
 | P-USB-CP, `smt_0402` | U1 (AZ1117CH-3.3, SOT-223) loses about 0.5 W at 300 mA (1.7 V drop) into its copper area. Measure its temperature at full `+3V3` load (inferred) |
 | `tc4427a.part` | Minimum supply is 4.5 V, so check `+5V` at this board on long or heavily loaded chains |
 
@@ -52,6 +52,7 @@ The controller firmware (`../esphome-sprocklets`) was reviewed and largely rewri
 | G-GPIO-01 firmware | Built and desktop-tested only, never run on a chip. At the bench, check PWM at 0, 1, 254 and 255, analog accuracy, and that the next cog keeps running while modes change. `sprocklet_gpio` (ESPHome) is only compiled for the ESP8266, and `GPIO01` (`sprocklet_pi`) only runs against simulated cogs |
 | G-DHT-01 firmware | Built and tested against simulated waveforms only, never with a chip or sensor. At the bench, check a DHT22 and a DHT11, below 0 °C too (the DHT11 sign bit is from one datasheet only), and the bus while a reading is taken: the cog can hold SCL for up to 5.5 ms. `sprocklet_dht` is only compiled for the ESP8266, and `DHT01` (`sprocklet_pi`) only runs against simulated cogs |
 | G-SHT-01 firmware | Built and tested against a simulated sensor only. At the bench, check the sensor bus on a logic analyser, and that the chain's bus keeps working while the sensor is read. No host component yet |
+| G-DST-01 firmware | Built and tested against simulated probes only. At the bench, check several DS18B20 at once, a long cable, a DS18S20 (its decoding follows the Linux driver, not its data sheet), and SCL while probes are read. `SprockletWire.busy()` was added for it and only reads USI flags; check that too. Check that probe numbers survive power cuts, also during the first reading (EEPROM). `sprocklet_dst` (ESPHome) is only compiled and run against a simulated cog |
 | `lib/led-5v/` in G-LED-5V | Duplicate generated `registers.h`/`init.cpp`; the build uses `lib/gled5v/` |
 
 ## Schematic / catalog hygiene
@@ -65,7 +66,7 @@ The controller firmware (`../esphome-sprocklets`) was reviewed and largely rewri
 | Omitted parts | `omit` leaves a part off the BOM, but the schematic and PCB don't mark it as not fitted. Tell PCBWay which designators stay empty: G-DHT-01 U2 and J3, C-ESP-12F J5, C-ESP-H2P J3, G-I2C-01 J3 |
 | `dht22.part` | Check the G-DHT-01 layout 1:1 against a real sensor: the outline is KiCad's AM2302 footprint |
 | `dip8_socket.part` | Mouser number came from a search result, not the live product page: confirm before ordering |
-| `terminal_2.part` | Mouser number `651-1776275-2` has a different prefix from the 4- and 5-way parts (`571-`). 1776275 is a TE Connectivity part, so `571-` is probably right: confirm before ordering |
+| `terminal_3.part` | The footprint and 3D model follow the 2- and 4-way ones, not a TE drawing: compare a 1:1 print with a real part |
 | G-LED-5V | `terminal_4.part` pin names (1 LED+, 2 LED−, 3 SW1, 4 SW2) don't match the wiring (1 GND, 2 SW, 3 +5V, 4 LED−), so the `.sboard` reads `J3.LED+ -> net GND` (`G-LED-5V.sboard:19-22`). The circuit is right; rename the part pins |
 | G-GPIO-01 | Uses the same `terminal_4.part`, so its `.sboard` reads `J3.LED+ -> net GND`, `J3.SW1 -> net IO1`. The schematic is right (netlist checked by pin number) |
 | `ptc_1a1.part` | Mouser number `652-MFR110` is from the listing URL, page not opened: confirm before ordering. The footprint's 1.0 mm drill and its pad offsets (5.1 mm along, 1.2 mm across) are inferred. Bourns' STEP model puts the lead ends 4.8 mm along and 2.5 mm across, so the leads may not drop into the holes. Check the Bourns MF-R110 drawing before ordering. The 3D model is placed as a best fit between the two (`Fuse_Bourns_MF-R110.kicad_mod`) |

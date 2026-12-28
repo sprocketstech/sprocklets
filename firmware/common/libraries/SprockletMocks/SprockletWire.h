@@ -11,6 +11,7 @@ public:
     void onReceive(void (*)(uint8_t));
     void onRequest(void (*)(void));
     void poll();
+    bool busy();
 
     void mockWrite(uint8_t);
     void mockSend();

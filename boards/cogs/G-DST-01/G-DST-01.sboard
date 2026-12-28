@@ -1,0 +1,33 @@
+board G-DST-01 {
+    form 3su_wtiny
+    include cog_base
+
+    nets {
+        DATA
+    }
+
+    components {
+        C2 : 100nfcapacitor
+        J3 : terminal_3
+        J4 : dip8_socket
+        R1 : 5k1resistor
+        R2 : 220resistor
+    }
+
+    connect {
+        C2.1 -> net +3V3
+        C2.2 -> net GND
+        J3.1 -> net GND
+        J3.2 -> net +3V3
+        J3.3 -> net DATA
+        R1.1 -> net +3V3
+        R1.2 -> net DATA
+        R2.1 -> net DATA
+        R2.2 -> net MCU_PB3
+    }
+
+    firmware sprk "firmware/G-DST-01.sprk"
+
+    build tht { variant tht }
+    build smt_0402 { variant smt_0402 omit J4 unpublished }
+}

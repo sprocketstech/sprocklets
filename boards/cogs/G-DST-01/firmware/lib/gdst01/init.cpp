@@ -1,0 +1,42 @@
+#include "board.h"
+void GDST01::init()
+{
+    deviceId(GDST01_DEVICE_ID);
+    deviceVersion(GDST01_DEVICE_VERSION);
+    interval(10);
+    forget(0);
+    readCount(0);
+    status1(GDST01_STATUS_EMPTY);
+    status2(GDST01_STATUS_EMPTY);
+    status3(GDST01_STATUS_EMPTY);
+    status4(GDST01_STATUS_EMPTY);
+    status5(GDST01_STATUS_EMPTY);
+    status6(GDST01_STATUS_EMPTY);
+    status7(GDST01_STATUS_EMPTY);
+    status8(GDST01_STATUS_EMPTY);
+    temperature1(0);
+    temperature2(0);
+    temperature3(0);
+    temperature4(0);
+    temperature5(0);
+    temperature6(0);
+    temperature7(0);
+    temperature8(0);
+    idHigh1(0);
+    idLow1(0);
+    idHigh2(0);
+    idLow2(0);
+    idHigh3(0);
+    idLow3(0);
+    idHigh4(0);
+    idLow4(0);
+    idHigh5(0);
+    idLow5(0);
+    idHigh6(0);
+    idLow6(0);
+    idHigh7(0);
+    idLow7(0);
+    idHigh8(0);
+    idLow8(0);
+}
+

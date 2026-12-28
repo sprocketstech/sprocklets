@@ -35,14 +35,15 @@ type jsonMap struct {
 		Size     int    `json:"size"`
 		Signed   bool   `json:"signed"`
 		Readonly bool   `json:"readonly"`
+		Command  bool   `json:"command"`
 	} `json:"registers"`
 }
 
-// layout is what a cog and a host must agree on: names, numbers, sizes, signs, read-only flags.
+// layout is what a cog and a host must agree on: names, numbers, sizes, signs, read-only and command flags.
 func (m jsonMap) layout() string {
 	var parts []string
 	for _, r := range m.Registers {
-		parts = append(parts, fmt.Sprintf("%s@%d/%d/%t/%t", r.Name, r.Number, r.Size, r.Signed, r.Readonly))
+		parts = append(parts, fmt.Sprintf("%s@%d/%d/%t/%t/%t", r.Name, r.Number, r.Size, r.Signed, r.Readonly, r.Command))
 	}
 	sort.Strings(parts)
 	return strings.Join(parts, " ")

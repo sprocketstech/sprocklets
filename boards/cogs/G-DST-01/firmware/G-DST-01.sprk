@@ -1,0 +1,225 @@
+import "sprocklet.sprk";
+
+enum GDST01_STATUS
+{
+    GDST01_STATUS_EMPTY = 0 (description="No probe, or no reading yet");
+    GDST01_STATUS_OK (description="The temperature is valid");
+    GDST01_STATUS_NO_RESPONSE (description="The probe doesn't answer");
+    GDST01_STATUS_BAD_DATA (description="The probe's data is wrong");
+}
+
+<<sprocklet>>
+entity GDST01 (device_id = 0xde07, device_version = 0x0001)
+{
+    interval: uint8 = 10
+    (
+        friendly="interval",
+        description="Seconds between readings",
+        value_min="2",
+        value_max="255"
+    );
+    forget: uint8 = 0
+    (
+        command = true,
+        friendly="forget",
+        description="1-8 forgets that probe, 255 forgets all; 0 again when done"
+    );
+    readCount: uint8 = 0
+    (
+        readonly = true,
+        friendly="read_count",
+        description="Goes up with every good reading of any probe; wraps from 255 to 0"
+    );
+    status1: GDST01_STATUS = GDST01_STATUS_EMPTY
+    (
+        readonly = true,
+        friendly="status_1",
+        description="Probe 1: result of the last readings; an error is only shown after 3 failures in a row"
+    );
+    status2: GDST01_STATUS = GDST01_STATUS_EMPTY
+    (
+        readonly = true,
+        friendly="status_2",
+        description="Probe 2: result of the last readings; an error is only shown after 3 failures in a row"
+    );
+    status3: GDST01_STATUS = GDST01_STATUS_EMPTY
+    (
+        readonly = true,
+        friendly="status_3",
+        description="Probe 3: result of the last readings; an error is only shown after 3 failures in a row"
+    );
+    status4: GDST01_STATUS = GDST01_STATUS_EMPTY
+    (
+        readonly = true,
+        friendly="status_4",
+        description="Probe 4: result of the last readings; an error is only shown after 3 failures in a row"
+    );
+    status5: GDST01_STATUS = GDST01_STATUS_EMPTY
+    (
+        readonly = true,
+        friendly="status_5",
+        description="Probe 5: result of the last readings; an error is only shown after 3 failures in a row"
+    );
+    status6: GDST01_STATUS = GDST01_STATUS_EMPTY
+    (
+        readonly = true,
+        friendly="status_6",
+        description="Probe 6: result of the last readings; an error is only shown after 3 failures in a row"
+    );
+    status7: GDST01_STATUS = GDST01_STATUS_EMPTY
+    (
+        readonly = true,
+        friendly="status_7",
+        description="Probe 7: result of the last readings; an error is only shown after 3 failures in a row"
+    );
+    status8: GDST01_STATUS = GDST01_STATUS_EMPTY
+    (
+        readonly = true,
+        friendly="status_8",
+        description="Probe 8: result of the last readings; an error is only shown after 3 failures in a row"
+    );
+    temperature1: int16 = 0
+    (
+        readonly = true,
+        friendly="temperature_1",
+        description="Probe 1: last good temperature in 0.01 degrees Celsius"
+    );
+    temperature2: int16 = 0
+    (
+        readonly = true,
+        friendly="temperature_2",
+        description="Probe 2: last good temperature in 0.01 degrees Celsius"
+    );
+    temperature3: int16 = 0
+    (
+        readonly = true,
+        friendly="temperature_3",
+        description="Probe 3: last good temperature in 0.01 degrees Celsius"
+    );
+    temperature4: int16 = 0
+    (
+        readonly = true,
+        friendly="temperature_4",
+        description="Probe 4: last good temperature in 0.01 degrees Celsius"
+    );
+    temperature5: int16 = 0
+    (
+        readonly = true,
+        friendly="temperature_5",
+        description="Probe 5: last good temperature in 0.01 degrees Celsius"
+    );
+    temperature6: int16 = 0
+    (
+        readonly = true,
+        friendly="temperature_6",
+        description="Probe 6: last good temperature in 0.01 degrees Celsius"
+    );
+    temperature7: int16 = 0
+    (
+        readonly = true,
+        friendly="temperature_7",
+        description="Probe 7: last good temperature in 0.01 degrees Celsius"
+    );
+    temperature8: int16 = 0
+    (
+        readonly = true,
+        friendly="temperature_8",
+        description="Probe 8: last good temperature in 0.01 degrees Celsius"
+    );
+    idHigh1: uint32 = 0
+    (
+        readonly = true,
+        friendly="id_high_1",
+        description="Probe 1: upper half of the 64-bit ID (checksum and serial number); 0 = no probe"
+    );
+    idLow1: uint32 = 0
+    (
+        readonly = true,
+        friendly="id_low_1",
+        description="Probe 1: lower half of the 64-bit ID (serial number and family code)"
+    );
+    idHigh2: uint32 = 0
+    (
+        readonly = true,
+        friendly="id_high_2",
+        description="Probe 2: upper half of the 64-bit ID (checksum and serial number); 0 = no probe"
+    );
+    idLow2: uint32 = 0
+    (
+        readonly = true,
+        friendly="id_low_2",
+        description="Probe 2: lower half of the 64-bit ID (serial number and family code)"
+    );
+    idHigh3: uint32 = 0
+    (
+        readonly = true,
+        friendly="id_high_3",
+        description="Probe 3: upper half of the 64-bit ID (checksum and serial number); 0 = no probe"
+    );
+    idLow3: uint32 = 0
+    (
+        readonly = true,
+        friendly="id_low_3",
+        description="Probe 3: lower half of the 64-bit ID (serial number and family code)"
+    );
+    idHigh4: uint32 = 0
+    (
+        readonly = true,
+        friendly="id_high_4",
+        description="Probe 4: upper half of the 64-bit ID (checksum and serial number); 0 = no probe"
+    );
+    idLow4: uint32 = 0
+    (
+        readonly = true,
+        friendly="id_low_4",
+        description="Probe 4: lower half of the 64-bit ID (serial number and family code)"
+    );
+    idHigh5: uint32 = 0
+    (
+        readonly = true,
+        friendly="id_high_5",
+        description="Probe 5: upper half of the 64-bit ID (checksum and serial number); 0 = no probe"
+    );
+    idLow5: uint32 = 0
+    (
+        readonly = true,
+        friendly="id_low_5",
+        description="Probe 5: lower half of the 64-bit ID (serial number and family code)"
+    );
+    idHigh6: uint32 = 0
+    (
+        readonly = true,
+        friendly="id_high_6",
+        description="Probe 6: upper half of the 64-bit ID (checksum and serial number); 0 = no probe"
+    );
+    idLow6: uint32 = 0
+    (
+        readonly = true,
+        friendly="id_low_6",
+        description="Probe 6: lower half of the 64-bit ID (serial number and family code)"
+    );
+    idHigh7: uint32 = 0
+    (
+        readonly = true,
+        friendly="id_high_7",
+        description="Probe 7: upper half of the 64-bit ID (checksum and serial number); 0 = no probe"
+    );
+    idLow7: uint32 = 0
+    (
+        readonly = true,
+        friendly="id_low_7",
+        description="Probe 7: lower half of the 64-bit ID (serial number and family code)"
+    );
+    idHigh8: uint32 = 0
+    (
+        readonly = true,
+        friendly="id_high_8",
+        description="Probe 8: upper half of the 64-bit ID (checksum and serial number); 0 = no probe"
+    );
+    idLow8: uint32 = 0
+    (
+        readonly = true,
+        friendly="id_low_8",
+        description="Probe 8: lower half of the 64-bit ID (serial number and family code)"
+    );
+}

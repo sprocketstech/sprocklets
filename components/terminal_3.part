@@ -1,0 +1,17 @@
+component terminal_3 {
+    kind connector
+
+    pin 1 1
+    pin 2 2
+    pin 3 3
+
+    variant default {
+        footprint sprocklets:1776275-3
+        symbol Connector_Generic:Conn_01x03
+        mount tht
+        mfg "TE Connectivity"
+        mfg_part 1776275-3
+        mouser 571-1776275-3
+        desc "TERM BLOCK 3POS 3.5MM"
+    }
+}

@@ -84,6 +84,8 @@ func defaultLibSubdir(boardName string) string {
 		return "gdht01"
 	case "G-SHT-01":
 		return "gsht01"
+	case "G-DST-01":
+		return "gdst01"
 	}
 	s := strings.ToLower(boardName)
 	s = strings.TrimPrefix(s, "g-")
