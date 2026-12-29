@@ -45,6 +45,9 @@ the code. This file is the only AI guidance for the repo; keep it current when r
   Flag any design whose loads can exceed the budget.
 - **No MCU, firmware or `.sprk` on `S-*`** structure boards. They are a pure 6-signal passthrough.
   `G-I2C-01` is a passive cog: no MCU, firmware or device ID. It includes `structure_passthrough` instead of `cog_base` and brings `SDA`/`SCL` out to a pin header and a Qwiic socket. The controllers' GPIO headers never carry the chain bus.
+- **`G-RLY-01` J3 is isolated.** Keep all other copper at least 4 mm from J3, U2 pins 5–8 and their tracks, on both layers, and never put `+5V`
+  or `GND` on J3 (spec `drivers.md#isolation`). No board is for mains: don't describe the isolation as a safety barrier, and keep the mains
+  warnings on the board, in the spec and on the website.
 - **Never reuse a device ID.** The registry is `../sprocklets_spec/protocol/device-ids.md`. Allocate
   there first, then declare the ID in the `.sprk`; the two must match.
 - **Don't run `flash-firmware`, avrdude, or fuse programming** unless asked; it touches physical
@@ -129,7 +132,7 @@ one. This Windows host has WinLibs MinGW-w64, so it runs directly. Desktop envs 
 1.17 needs C++17). Test suites live in `test/test_<name>/`, each with its own `main()`.
 
 Current baseline: `validate` passes with no warnings; all
-`go test` packages pass. Desktop tests: `sprocklet` 23/23, `G-LED-WS` 22/22, `G-LED-5V` 7/7, `G-GPIO-01` 12/12, `G-DHT-01` 12/12, `G-SHT-01` 12/12, `G-DST-01` 26/26. If you
+`go test` packages pass. Desktop tests: `sprocklet` 23/23, `G-LED-WS` 22/22, `G-LED-5V` 7/7, `G-GPIO-01` 12/12, `G-DHT-01` 12/12, `G-SHT-01` 12/12, `G-DST-01` 26/26, `G-RLY-01` 16/16. If you
 make any of these worse, say so.
 
 ## Spec essentials (verify against `../sprocklets_spec/hardware/connector-and-bus.md`)
@@ -358,8 +361,9 @@ npm run sync:check && npm run build && npm run check-links
 | `C-ESP-12F`, `C-ESP-H2P` | SMD controllers with bare modules and PWR In (spec `surface-mount.md`), single build `smt_0402`, 4 su × 2 su, no mounting holes. Schematics and layouts generated 2026-12-25; the schematics use net labels instead of wires. ERC 0 errors, `check-drc` and parity pass. The antenna end is at the top long edge. On C-ESP-H2P the `GND` pour is cut into many small areas joined by vias: check it for `unconnected_items` after any edit, and keep the row of `GND` vias above C2, which carries chain current. Not built or bench-tested |
 | `G-SHT-01` | SHT40 cog (spec `surface-mount.md`), SMD only, 2 su × 2 su. Firmware, schematic and layout done, ERC 0 errors, `check-drc` and parity pass; unpublished, no host support (needed before it's published; the website's chain builder refuses it until then: `NO_HOST_SUPPORT` in its `chain.ts`). A rule area keeps copper pour out from under U2, on both layers: keep it. The sensor sits on its own software I2C bus, PB3 `SDA` and PB4 `SCL`: write DDRB and PORTB there one bit at a time, because the chain's I2C interrupt writes DDRB too. Not built or bench-tested |
 | `G-DST-01` | DS18B20 cog, up to 8 remote probes on a 3-way terminal (spec `sensors.md`). Firmware, schematic, layouts and host support are done (`sprocklet_dst`; the Pi uses the generic `Cog`). 3 su × 2 su, made by script from G-GPIO-01 on 2026-12-28. ERC 0 errors, `check-drc` and schematic parity pass. J3 (`terminal_3`): 1 `GND`, 2 `+3V3`, 3 `DATA`; R1 pull-up (`5k1resistor`) on `DATA`, R2 (`220resistor`) from `DATA` to `MCU_PB3`, C2. `tht`: no vias; `MCU_PB3` and R1's `+3V3` run on the back, whose `GND` neck is about 2.5 mm: keep the 1.34 mm minimum when editing. The firmware waits for `SprockletWire.busy()` before each 1-Wire bit: keep that, it spares the chain's bus. Probe numbers are saved in EEPROM and freed only by the `forget` register (1–8, 255 = all), by decision. It has the sprk option `command`, so hosts never restore it after a reset. Not reviewed in KiCad by the user, built or bench-tested |
+| `G-RLY-01` | Two isolated outputs for relay board inputs (spec `drivers.md`). Firmware, schematic, layout and host support are done (`sprocklet_relay`, `RLY01`). 4 su × 2 su, both builds made by script from G-GPIO-01 on 2026-12-28. ERC 0 errors, `check-drc` and schematic parity pass; no vias on `tht`. Delta: U2 `ltv827` (soldered in, no socket), R1 (PB4 → relay 1) and R2 (PB3 → relay 2) to its LEDs, J3 `terminal_4` (1 `1+`, 2 `1−`, 3 `2+`, 4 `2−`). Rule area `isolation` keeps the pour out from under J3 and U2: keep it. Measured distance 4.3 mm (`tht`) and 4.4 mm (`smt_0402`) on both layers; DRC doesn't check it, so measure after any edit. The `+3V3` rail runs below U2 (`smt_0402`: between its pad rows, with the signals), not along the top edge. `GND` neck 1.85 mm on the back, 1.15 mm on the front: keep the back one above 1.34 mm. `smt_0402` is unpublished, uses LTV-827S-TA1 and has stitching vias (`GND` neck 2.45 mm on the back). Not reviewed in KiCad by the user, built or bench-tested |
 | `V-COG-P1`, `V-COG-P2` | In `boards/dev/`. P1 2 su, P2 1 su, no mounting holes, ERC clean, pass `check-drc` and schematic parity. P1's target supply net is `+5VD` (ISP header pin 2 to socket pin 5), by decision. Not built or bench-tested |
-| Fab rules on PCBs | Of the 32 PCBs `check-drc` fails 1: P-USB-CP (tht), only for the 32 J2 contact errors the spec allows (order from OSH Park). Its `smt_0402` PCB passes |
+| Fab rules on PCBs | Of the 34 PCBs `check-drc` fails 1: P-USB-CP (tht), only for the 32 J2 contact errors the spec allows (order from OSH Park). Its `smt_0402` PCB passes |
 
 Known electrical and firmware issues (point them out, don't fix unless asked) are tracked in `KNOWN_ISSUES.md`.
 Keep it current: remove an entry when it's fixed, and add new findings there.

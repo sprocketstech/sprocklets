@@ -1,0 +1,45 @@
+board G-RLY-01 {
+    form 4su_wtiny
+    include cog_base
+
+    nets {
+        LED1
+        LED2
+        OUT1N
+        OUT1P
+        OUT2N
+        OUT2P
+    }
+
+    components {
+        J3 : terminal_4
+        J4 : dip8_socket
+        R1 : 220resistor
+        R2 : 220resistor
+        U2 : ltv827
+    }
+
+    connect {
+        J3.LED+ -> net OUT1P
+        J3.LED- -> net OUT1N
+        J3.SW1 -> net OUT2P
+        J3.SW2 -> net OUT2N
+        R1.1 -> net LED1
+        R1.2 -> net MCU_PB4
+        R2.1 -> net LED2
+        R2.2 -> net MCU_PB3
+        U2.A1 -> net LED2
+        U2.A2 -> net LED1
+        U2.C1 -> net OUT2P
+        U2.C2 -> net OUT1P
+        U2.E1 -> net OUT2N
+        U2.E2 -> net OUT1N
+        U2.K1 -> net GND
+        U2.K2 -> net GND
+    }
+
+    firmware sprk "firmware/G-RLY-01.sprk"
+
+    build tht { variant tht }
+    build smt_0402 { variant smt_0402 omit J4 unpublished }
+}

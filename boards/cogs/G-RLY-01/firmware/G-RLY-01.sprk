@@ -1,0 +1,56 @@
+import "sprocklet.sprk";
+
+// The settings come before the relays: a host that restores registers in order sets the interlock before a
+// relay can switch on.
+<<sprocklet>>
+entity GRLY01 (device_id = 0xde08, device_version = 0x0001)
+{
+    interlock: uint8 = 0
+    (
+        friendly="interlock",
+        description="0=the relays are independent; otherwise only one can be on, and the other waits this long after it goes off, in 0.1 s"
+    );
+    hostTimeout: uint8 = 0
+    (
+        friendly="host_timeout",
+        description="Switch both relays off after this many seconds without a register write; 0=never"
+    );
+    relay1: uint8 = 0
+    (
+        friendly="relay_1",
+        description="Relay 1: 0=off, anything else=on"
+    );
+    relay2: uint8 = 0
+    (
+        friendly="relay_2",
+        description="Relay 2: 0=off, anything else=on"
+    );
+    pulse1: uint8 = 0
+    (
+        command = true,
+        friendly="pulse_1",
+        description="Switch relay 1 on for this long and then off, in 0.1 s; reads 0 again once accepted"
+    );
+    pulse2: uint8 = 0
+    (
+        command = true,
+        friendly="pulse_2",
+        description="Switch relay 2 on for this long and then off, in 0.1 s; reads 0 again once accepted"
+    );
+    state1: uint8 = 0
+    (
+        readonly = true,
+        friendly="state_1",
+        description="What output 1 does now: 1=conducting (relay on)",
+        value_true="On",
+        value_false="Off"
+    );
+    state2: uint8 = 0
+    (
+        readonly = true,
+        friendly="state_2",
+        description="What output 2 does now: 1=conducting (relay on)",
+        value_true="On",
+        value_false="Off"
+    );
+}

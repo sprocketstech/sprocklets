@@ -1,0 +1,37 @@
+// Dual optocoupler with transistor outputs (Lite-On BNS-OD-C131/A4): 35 V, 5000 Vrms for 1 minute, current transfer
+// ratio at least 50 % at 5 mA. The outputs have a polarity: they only stand 6 V the wrong way round.
+component ltv827 {
+    kind ic
+
+    pin A1 1
+    pin K1 2
+    pin A2 3
+    pin K2 4
+    pin E2 5
+    pin C2 6
+    pin E1 7
+    pin C1 8
+
+    variant tht {
+        footprint Package_DIP:DIP-8_W7.62mm
+        symbol Isolator:LTV-827
+        mount tht
+        mfg Lite-On
+        mfg_part LTV-827
+        mouser 859-LTV-827
+        desc "OPTOCOUPLER 2CH TRANSISTOR 35V 5KV DIP-8"
+    }
+
+    variant smt_0402 {
+        // The same chip and pinout with gull-wing leads, so one schematic serves both builds.
+        package "SMDIP-8"
+        footprint Package_DIP:SMDIP-8_W9.53mm
+        symbol Isolator:LTV-827
+        mount smd
+        mfg Lite-On
+        mfg_part LTV-827S-TA1
+        // From an aggregator listing (findchips.com), Mouser page not opened: confirm before ordering
+        mouser 859-LTV-827S-TA1
+        desc "OPTOCOUPLER 2CH TRANSISTOR 35V 5KV SMD-8"
+    }
+}

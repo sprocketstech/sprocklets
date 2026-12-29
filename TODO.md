@@ -43,6 +43,7 @@ Legacy KiCad under `../old/sprocklets/circuits/` (read-only). New names use `G-`
 | `G-DHT-01` | — | done |
 | `G-SHT-01` | — | done, SMD only; host components todo |
 | `G-DST-01` | — | done |
+| `G-RLY-01` | — | done |
 | `G-TCL-KT` | `sensors/S-TCL-KT` | todo, see [thermocouple cog](#thermocouple-cog-g-tcl-kt) |
 | `G-EXAMPLE` | — | stub only |
 
